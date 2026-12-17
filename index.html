@@ -5078,6 +5078,29 @@ function logout() {
 }
 
 // ─── Admin panel ──────────────────────────────────────────────────────────────
+async function bulkMarkDelivered(){
+  if(!can('manageUsers')) return;
+  let rows;
+  try{ rows=await sbGet('releases','status=eq.Released&select=id&limit=100000'); }
+  catch(e){ alert('Could not load releases: '+e); return; }
+  if(!rows.length){ toast('No releases are marked Released'); return; }
+  if(!confirm(`Change ${rows.length} release${rows.length!==1?'s':''} from Released to Delivered across all jobs?\n\nThis can't be undone in one step.`)) return;
+  setBtnLoading('bulk-deliver-btn',true,'Updating...');
+  try{
+    _lastSelfWrite=Date.now();
+    const r=await sbFetch(`${SB_URL}/rest/v1/releases?status=eq.Released`,{method:'PATCH',headers:{...HDR,'Prefer':'return=representation'},body:JSON.stringify({status:'Delivered'})});
+    if(!r.ok) throw await r.text();
+    const n=(await r.json()).length;
+    _lastSelfWrite=Date.now();
+    await loadJobReleaseTotals();
+    if(currentJobId){ releases=await sbGet('releases',`job_id=eq.${encodeURIComponent(currentJobId)}&order=created_at.asc&limit=5000`); refreshAll(); }
+    else renderHomeDashboard();
+    toast(`✓ ${n} release${n!==1?'s':''} marked Delivered`);
+    if(n<rows.length) alert(`Only ${n} of ${rows.length} were updated. Your account may not have permission for the rest.`);
+  }catch(e){ alert('Update failed: '+e); }
+  setBtnLoading('bulk-deliver-btn',false,'Mark all Released as Delivered');
+}
+
 async function openAdminPanel() {
   if(!can('manageUsers')){ toast('You do not have access to the admin panel.'); return; }
   await securityCheck();
@@ -5209,6 +5232,10 @@ async function openAdminPanel() {
           </div>`).join('')}
         ${invites.filter(i=>!i.used_at).length===0?'<p style="font-size:12px;color:var(--text3)">No active invite links.</p>':''}
       </div>
+
+      <div class="sec-label" style="margin-top:1rem">Bulk status update</div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:.6rem">Change every release marked <b>Released</b> (all jobs) to <b>Delivered</b>. Pending and Installed releases are not touched.</p>
+      <button class="btn" id="bulk-deliver-btn" onclick="bulkMarkDelivered()">Mark all Released as Delivered</button>
       <div class="modal-actions"><button class="btn" onclick="closeModal()">Close</button></div>`;
   } catch(e) { document.getElementById('modal-body').innerHTML=`<p style="color:var(--red);font-size:13px">Error loading admin panel: ${e}</p>`; }
 }
