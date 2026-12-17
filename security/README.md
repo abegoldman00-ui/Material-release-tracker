@@ -15,6 +15,7 @@ to stop after.
 | `stage5-notifications.sql` | After the notify function is deployed | Email notifications (release updates, request alerts, Friday summary). |
 | `stage5-UNDO.sql` | Emergency only | Turns email notifications off and removes them. |
 | `stage6-vpes-side.sql` | After the updated notify function is deployed | Adds the VPES side (uletrack.com/vpes) and the wall between it and ULE. |
+| `stage7-vpes-email.sql` | After Stage 6 | Adds a separate VPES email address for logins that use both sides. |
 | `stage6-UNDO.sql` | Emergency only | Removes the wall. Refuses to run while VPES jobs or logins exist. |
 | `stage4-UNDO.sql` | Emergency only | Removes rep info + release requests (deletes saved requests). |
 

@@ -16,13 +16,15 @@
   applies vpes/brand.js to it, so every ULETrack update shows up here by itself.
   Don't copy ULETrack's code into this folder.
 -->
-<script src="brand.js"></script>
 <script>
 (async function(){
   var say=function(t){ document.getElementById('vt-msg').textContent=t; };
   try{
-    var r=await fetch('../index.html',{cache:'no-cache'});
-    if(!r.ok) throw new Error('HTTP '+r.status);
+    // always fetch both fresh, so the page and its branding rules never get out of step
+    var got=await Promise.all([fetch('../index.html',{cache:'no-cache'}),fetch('brand.js',{cache:'no-cache'})]);
+    if(!got[0].ok || !got[1].ok) throw new Error('HTTP '+got[0].status+'/'+got[1].status);
+    var r=got[0], rules=document.createElement('script');
+    rules.textContent=await got[1].text(); document.head.appendChild(rules);
     var html=vpesBrand(await r.text());
     document.open(); document.write(html); document.close();
   }catch(e){

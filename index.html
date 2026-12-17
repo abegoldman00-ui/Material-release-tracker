@@ -89,12 +89,6 @@ svg.ic{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke
 .logout-btn:hover{background:var(--red-bg);color:var(--red)}
 
 /* ── Admin panel ── */
-.admin-user-row{display:flex;align-items:center;gap:12px;padding:.75rem .9rem;border:1px solid var(--border);border-radius:10px;margin-bottom:.5rem;background:var(--surface)}
-.admin-user-row{flex-wrap:wrap;row-gap:8px}
-.admin-user-info{flex:1 1 200px;min-width:0}
-.admin-user-row .btn,.admin-user-row select{box-shadow:none}
-.admin-user-name{font-size:13.5px;font-weight:600}
-.admin-user-meta{font-size:12px;color:var(--text3)}
 .role-badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
 .role-admin{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
 .role-member{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
@@ -287,34 +281,6 @@ td .btn{box-shadow:none}
 .no-job-sub{display:none}
 /* ── Home dashboard ── */
 .home-dash{width:100%;padding:1.9rem 2.25rem 3rem}
-.home-stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1.75rem}
-.home-stat{padding:1.1rem 1.4rem;border-left:1px solid var(--border)}
-.home-stat:first-child{border-left:none}
-.home-stat-label{font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
-.home-stat-value{font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
-.home-stat-sub{font-size:12px;color:var(--text3);margin-top:2px}
-.home-alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:1.75rem}
-.home-alert{display:flex;align-items:center;gap:10px;padding:.75rem 1rem;border-radius:12px;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .12s}
-.home-alert:hover{opacity:.82}
-.home-alert.overdue{background:rgba(220,38,38,.1);color:#b91c1c;border:1px solid rgba(220,38,38,.18)}
-.home-alert.warn{background:rgba(234,170,0,.12);color:#92610a;border:1px solid rgba(234,170,0,.2)}
-.home-alert svg{flex-shrink:0;width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
-.home-jobs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.home-job-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.2rem 1.3rem;cursor:pointer;transition:box-shadow .15s,border-color .15s;display:flex;flex-direction:column;gap:10px}
-.home-job-card:hover{box-shadow:var(--shadow-md,0 4px 16px -4px rgba(14,26,46,.18));border-color:var(--blue)}
-.hjc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.hjc-name{font-size:14.5px;font-weight:700;line-height:1.25;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hjc-cust{font-size:12px;color:var(--text3);margin-top:3px;display:flex;align-items:center;gap:5px}
-.hjc-pct{font-size:22px;font-weight:800;color:var(--blue);letter-spacing:-.03em;flex-shrink:0}
-.hjc-bar{height:6px;background:var(--border2);border-radius:3px;overflow:hidden}
-.hjc-bar-fill{height:100%;background:var(--blue);border-radius:3px}
-.hjc-badges{display:flex;gap:5px;flex-wrap:wrap}
-.hjc-badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px}
-.hjc-badge.overdue{background:rgba(220,38,38,.12);color:#dc2626}
-.hjc-badge.warn{background:rgba(234,170,0,.13);color:#a07000}
-.hjc-badge.done{background:rgba(34,197,94,.11);color:#15803d}
-.hjc-sub{font-size:12px;color:var(--text3)}
-@media(max-width:600px){.home-stat-strip{grid-template-columns:repeat(2,1fr)}.home-stat:nth-child(3){border-left:none}.home-jobs-grid{grid-template-columns:1fr}}
 
 /* ── Activity feed ── */
 #activity-feed{padding:.35rem 1.1rem}
@@ -524,11 +490,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
 .rq-empty-card{border:1px dashed var(--border2);border-radius:12px;padding:14px 16px;font-size:13px;color:var(--text2);margin-bottom:1.6rem}
 .rq-empty-card a{color:var(--blue);font-weight:600}
 .rq-fill-banner{background:var(--gold-bg,#fff7e0);border:1px solid #f5d77a;color:#6b4e00;border-radius:9px;padding:.6rem .8rem;font-size:12.5px;margin-bottom:.9rem}
-.rep-box{margin-top:.5rem;padding:.5rem .6rem;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:11.5px}
-.rep-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.rep-line .lbl{font-weight:700;color:var(--text2);text-transform:uppercase;font-size:10px;letter-spacing:.05em}
-.rep-form .form-grid{gap:6px}
-.rep-form input,.rep-form select{height:28px;font-size:12px}
 .report-quick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--blue-border);background:var(--blue-bg);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--text);margin-bottom:1rem}
 .report-quick:hover{border-color:var(--blue)}
 .report-quick .ic{width:26px;height:26px;stroke:var(--blue);flex-shrink:0}
@@ -674,7 +635,6 @@ th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:v
 .hero-job{font-size:28px}
 .hero-pct{font-size:48px;font-weight:800}
 .hero-rep-lbl{text-transform:none;letter-spacing:0;font-size:12px;opacity:.65;font-weight:500}
-.rep-line .lbl{text-transform:none;letter-spacing:0;font-size:11.5px}
 
 /* ── Login: brand panel + form ── */
 .login-screen.login-split{flex-direction:row;padding:0;background:var(--bg);align-items:stretch}
@@ -758,13 +718,6 @@ th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:v
 .notify-opt input{margin-top:3px;accent-color:var(--blue)}
 .notify-opt b{display:block;font-size:14px}
 .notify-opt small{display:block;font-size:12.5px;color:var(--text2);margin-top:2px;line-height:1.4}
-.admin-notify{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:5px;font-size:12px;color:var(--text2)}
-.admin-notify select{height:24px;font-size:11.5px;border:1px solid var(--border2);border-radius:6px;background:var(--surface2);color:var(--text);padding:0 5px;margin-left:4px}
-.admin-notify .chk{display:inline-flex;align-items:center;gap:5px}
-.admin-test-mail{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:.7rem .85rem;border:1px solid var(--border);border-radius:12px;margin-bottom:1rem;background:var(--surface2)}
-.admin-test-mail>div{flex:1 1 180px;font-size:13px}
-.admin-test-mail span{display:block;font-size:12px;color:var(--text3)}
-.admin-test-mail input{height:32px;border:1px solid var(--border2);border-radius:8px;padding:0 9px;font-size:13px;background:var(--surface);color:var(--text);min-width:200px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* ════════════ ULE Group brand (Brand Guidelines 2026) ════════════
@@ -880,6 +833,117 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
 #my-requests .section-title::before{display:none}
 #my-requests .section-title>span:first-child::before{content:'';display:inline-block;width:12px;height:12px;background:var(--ule-blue);margin-right:10px;vertical-align:-1px}
 @media(max-width:767px){ .metric-label{font-size:10.5px;letter-spacing:.02em} #my-requests .section-title{flex-wrap:wrap} }
+/* Admin */
+.modal:has(#adm){width:1000px;height:min(760px,90vh)}
+.adm{display:grid;grid-template-columns:180px 1fr;gap:0 28px;align-items:start}
+.adm-nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:78px}
+.adm-nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:.6rem .8rem;border-radius:6px;font-size:14px;font-weight:600;color:var(--text2)}
+.adm-nav button span{font-size:12px;color:var(--text2)}
+.adm-nav button:hover{background:var(--surface2)}
+.adm-nav button[aria-current]{background:var(--blue-bg);color:var(--blue);font-weight:800}
+.adm-nav button:focus-visible,.adm-row:focus-visible,.adm-back:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.adm-main{min-width:0}
+.adm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:1rem}
+.adm-head h2{font-size:21px;font-weight:800;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
+.adm-head p{font-size:13.5px;color:var(--text2);margin-top:3px}
+.adm-head .btn{flex-shrink:0}
+.adm i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--blue);background:var(--blue-bg);border-radius:4px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.adm-who{display:flex;align-items:center;gap:13px}
+.adm-who .user-avatar{width:44px;height:44px;font-size:15px}
+.adm-search{width:100%;height:40px;padding:0 12px;font-size:14px;border:1px solid var(--border2);border-radius:6px;background:var(--surface);color:var(--text);margin-bottom:1.1rem}
+.adm-search:focus{border-color:var(--blue);box-shadow:var(--ring)}
+.adm-group{margin-bottom:1.2rem}
+.adm-group h3,.adm-card h3{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:.5rem}
+.adm-rows,.adm-card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.adm-rows{overflow:hidden}
+.adm-row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:.7rem .9rem;border-bottom:1px solid var(--border);color:var(--text)}
+.adm-row:last-child{border-bottom:none}
+.adm-row:hover{background:var(--surface2)}
+.adm-row .user-avatar{width:32px;height:32px;font-size:12px;flex-shrink:0}
+.adm-row>.ic{width:16px;height:16px;stroke:var(--text3);flex-shrink:0}
+.adm-row-t{flex:1;min-width:0}
+.adm-row-t b{display:block;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.adm-row-t small{display:block;font-size:12.5px;color:var(--text2);margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+.adm-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.adm-chip{font-size:12px;font-weight:600;color:var(--text2);background:var(--surface2);border-radius:4px;padding:2px 7px;white-space:nowrap}
+.adm-chip.warn{color:var(--amber);background:var(--amber-bg)}
+.adm-back{all:unset;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--blue);margin-bottom:.8rem;display:inline-block;padding:4px 0}
+.adm-card{padding:1rem 1.1rem 1.1rem;margin-bottom:1rem}
+.adm-card h3{margin-bottom:.8rem}
+.adm-card h4{font-size:13px;font-weight:800;color:var(--ink);margin:1rem 0 .6rem}
+.adm-card h4 small{display:block;font-weight:400;font-size:12.5px;color:var(--text2);margin-top:2px}
+.adm-card .form-grid{gap:0 .9rem}
+.adm-card .adm-3{grid-template-columns:1fr 1fr 1fr}
+.adm-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.adm-line select,.adm-line input[type=email]{height:36px;border:1px solid var(--border2);border-radius:6px;padding:0 10px;font-size:13.5px;background:var(--surface);color:var(--text)}
+.adm-line input[type=email]{flex:1 1 220px;max-width:340px}
+.adm-checks{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;max-height:300px;overflow-y:auto}
+.adm-check{display:flex;align-items:flex-start;gap:10px;padding:.45rem 0;font-size:14px;cursor:pointer;color:var(--text)}
+.adm-check input{width:17px;height:17px;margin-top:1px;flex-shrink:0;accent-color:var(--ule-blue)}
+.adm-check small{display:block;font-size:12.5px;color:var(--text2)}
+.adm-save{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:1rem}
+.adm-err{color:var(--red);font-size:13px;font-weight:600}
+.adm-note{font-size:13px;color:var(--text2);margin-bottom:.7rem;line-height:1.5}
+.adm-made{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:14px;line-height:1.5;padding:.8rem 1rem;margin-bottom:1rem;border-radius:var(--radius);background:var(--green-bg);border:1px solid var(--green-border)}
+.adm-danger{color:var(--red)!important}
+.adm-link{display:flex;align-items:center;gap:10px;margin-bottom:.5rem}
+.adm-link code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--blue);background:var(--surface2);padding:.5rem .7rem;border-radius:6px}
+.adm-sec{font-size:13.5px;font-weight:600;color:var(--amber)} .adm-sec.ok{color:var(--green)} .adm-sec.bad{color:var(--red)}
+@media(max-width:767px){
+  .modal:has(#adm){width:100%;height:100dvh}
+  .adm{grid-template-columns:1fr;gap:1rem}
+  .adm-nav{position:static;flex-direction:row;overflow-x:auto;margin:-1rem -1rem 0;padding:.6rem 1rem;border-bottom:1px solid var(--border)}
+  .adm-nav button{flex-shrink:0;gap:7px;min-height:40px;padding:.4rem .75rem}
+  .adm-head{flex-wrap:wrap}
+  .adm-search,.adm-line select,.adm-line input[type=email]{font-size:16px;min-height:44px}
+  .adm-row{flex-wrap:wrap}
+  .adm-row .adm-row-t{flex:1 1 60%}
+  .adm-chips{order:5;width:100%;justify-content:flex-start;padding-left:44px}
+  .adm-row:not(:has(.user-avatar)) .adm-chips{padding-left:0}
+  .adm-checks,.adm-card .adm-3{grid-template-columns:1fr}
+  .adm-check{min-height:40px}
+}
+/* Home page (staff and customers) */
+.cust-portal-hero.ch-hero{display:flex;margin-bottom:2rem}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:2.2rem}
+.ch-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;transition:border-color .15s}
+.ch-card:hover{border-color:var(--blue)}
+.ch-main{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;flex:1;padding:1.2rem 1.3rem 1.1rem;color:var(--text)}
+.ch-main:focus-visible,.ch-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:var(--radius)}
+.ch-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ch-top .ic{width:18px;height:18px;stroke:var(--blue);flex-shrink:0;margin-top:2px}
+.ch-name{font-size:17px;font-weight:800;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.ch-cust{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);margin-top:4px}
+.ch-cust i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ch-top>span{min-width:0}
+.ch-name{display:block}
+.ch-stats{display:grid;grid-template-columns:repeat(4,1fr);justify-content:normal;font-size:13px;color:rgba(255,255,255,.8)}
+.ch-stats b{display:block;font-size:26px;font-weight:800;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
+.ch-cols+.section-title{margin-top:2rem}
+.ch-pct{margin-top:auto;padding-top:14px;font-size:13.5px;color:var(--text2)}
+.ch-pct b{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin-right:2px}
+.ch-card .meter{display:block;height:10px;margin:8px 0}
+.ch-units{font-size:13px;color:var(--text2)}
+.ch-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text2)}
+.ch-facts b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ch-card .ch-req{border:none;border-top:1px solid var(--border);border-radius:0;height:44px;justify-content:center;color:var(--blue);font-weight:700;background:var(--surface2)}
+.ch-card .ch-req:hover{background:var(--blue-bg)}
+.ch-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.ch-cols.one{grid-template-columns:1fr}
+.ch-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.ch-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:.8rem 1.1rem;border-bottom:1px solid var(--border);color:var(--text)}
+.ch-row:last-child{border-bottom:none}
+.ch-row:hover{background:var(--surface2)}
+.ch-row-t{min-width:0}
+.ch-row-t b{display:block;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.ch-row-t small{display:block;font-size:12.5px;color:var(--text2);margin-top:2px;line-height:1.4}
+@media(max-width:900px){.ch-cols{grid-template-columns:1fr}}
+@media(max-width:767px){
+  .home-dash{padding:1rem .9rem 2.5rem}
+  .ch-stats{grid-template-columns:1fr 1fr;gap:14px}
+  .ch-hero{margin-bottom:1.5rem}
+  .ch-grid{grid-template-columns:1fr;gap:14px;margin-bottom:1.8rem}
+}
 /* ULE | VPES switch (only for logins that can use both sides) */
 .side-switch{display:inline-flex;border:2px solid var(--blue);border-radius:6px;overflow:hidden;flex-shrink:0}
 .side-switch button{height:30px;padding:0 12px;border:none;background:var(--surface);color:var(--blue);font-size:13px;font-weight:800;cursor:pointer}
@@ -890,6 +954,7 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
 @media(max-width:767px){
   .header-top:has(.side-switch.on){flex-wrap:wrap}
   .header-right:has(.side-switch.on){display:contents}
+  .header-top:has(.side-switch.on) .header-left{flex:1 1 calc(100% - 60px)}
   .side-switch.on{order:9;width:100%}
   .side-switch.on button{flex:1;height:36px}
 }
@@ -1053,7 +1118,6 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
     <div class="no-job" id="no-job-state">
       <div class="home-dash" id="home-dash"></div>
       <div id="no-job-sub" style="display:none"></div>
-      <button class="btn btn-blue" id="no-job-create-btn" onclick="openNewJobModal()" style="display:none">+ Create first job</button>
     </div>
 
     <!-- Job tabs (hidden until job selected) -->
@@ -1333,7 +1397,7 @@ function jobStats(jobId){
 }
 async function loadJobReleaseTotals(){
   try{
-    const rows = await sbGet('releases','select=job_id,item_id,qty,status,need_by&limit=100000');
+    const rows = await sbGet('releases','select=job_id,item_id,qty,status,need_by,release_date,release_name,created_at&limit=100000');
     const map={};
     for(const r of rows){ if(r.job_id) map[r.job_id]=(map[r.job_id]||0)+(parseInt(r.qty)||0); }
     jobReleasedQty=map;
@@ -1439,7 +1503,7 @@ async function loadAll(){
     // Auto-select only via deep-link; otherwise show home dashboard
     const _dl = takeDeepLink();
     if(_dl.job && jobs.some(j=>j.id===_dl.job)) await selectJob(_dl.job);
-    else renderHomeDashboard();
+    else { setJobHeader(null); renderHomeDashboard(); }
     if(_dl.settings==='email') setTimeout(openEmailSettings, 300);
     else if(_dl.requests && !isCustomer()) setTimeout(openRequestsInbox, 300);
 
@@ -1507,7 +1571,7 @@ async function syncJobsList(){
 
 // Set the header job name + colored customer dot (used on select, save, and poll)
 function setJobHeader(job){
-  document.getElementById('header-job-name').textContent = job ? job.name : 'Select a job';
+  document.getElementById('header-job-name').textContent = job ? job.name : 'Home';
   const hc=document.getElementById('header-customer'); if(!hc) return;
   if(job && job.customer && job.customer.trim()){
     const col=customerColor(job.customer.trim());
@@ -1563,7 +1627,7 @@ async function pollTick(){
             setJobHeader(null);
             renderHomeDashboard();
           }
-        }
+        }else renderHomeDashboard();
         setSyncStatus('ok','Live');
       }
     }catch(e){setSyncStatus('err','Sync error');}
@@ -1756,53 +1820,105 @@ function closeOverview(e){
 }
 
 // ─── Home dashboard ───────────────────────────────────────────────────────────
+// Home page, shared by staff and customers: banner, what needs attention, job
+// cards, then requests and the latest releases.
+let _homeHtml='';
+const relWhen=r=>String(r.release_date||r.created_at||'');
 function renderHomeDashboard(){
-  const el=document.getElementById('home-dash');
-  if(!el) return;
-  if(isCustomer()){ el.innerHTML=''; return; }
-  let totalItems=0,started=0,bq=0,rq=0,allOverdue=[],allOver=[];
-  const stats={};
-  jobs.forEach(job=>{
-    const st=stats[job.id]=jobStats(job.id);
-    totalItems+=st.count; started+=st.started; bq+=st.bq; rq+=st.rq;
-    st.overdue.forEach(n=>allOverdue.push(`${n} (${job.name})`));
-    st.over.forEach(n=>allOver.push(`${n} (${job.name})`));
+  const el=document.getElementById('home-dash'); if(!el || !currentUser) return;
+  const cust=isCustomer();
+  if(cust && _myRep===undefined) loadMyRep().then(()=>{ if(!currentJobId && isCustomer()) renderHomeDashboard(); });
+  const nameOf=id=>{ const j=jobs.find(x=>x.id===id); return j?j.name:''; };
+  const open=groupRequests(cust?_myReqs:_openReqs).filter(g=>g.status==='open' && nameOf(g.job_id));
+  const list=jobs.map(job=>{
+    const st=jobStats(job.id), rels=allReleaseRows.filter(r=>r.job_id===job.id);
+    const deliv=rels.filter(r=>r.status==='Delivered'||r.status==='Installed').reduce((n,r)=>n+(parseInt(r.qty)||0),0);
+    return {job,st,deliv,out:Math.max(0,st.rq-deliv),last:rels.map(relWhen).sort().pop()||'',reqs:open.filter(g=>g.job_id===job.id).length};
   });
-  const pct=bq>0?Math.min(100,Math.round(rq/bq*100)):0;
-  const red=allOverdue.length?'color:#dc2626':'';
-  const alert=(cls,list,label,icon)=>!list.length?'':`<div class="home-alert ${cls}" onclick="openOverview()">${icon}
-    <span><strong>${list.length} ${label}${list.length!==1?'s':''}</strong> — ${esc(list.slice(0,3).join(', '))}${list.length>3?` +${list.length-3} more`:''}</span></div>`;
-  const alerts=alert('overdue',allOverdue,'overdue item','<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>')
-    +alert('warn',allOver,'over-released item','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>');
-  const cards=jobs.map(job=>{
-    const st=stats[job.id];
-    const dot=job.customer?`<span style="width:9px;height:9px;border-radius:50%;background:${customerColor(job.customer)};display:inline-block"></span>`:'';
-    const badges=[];
-    if(st.overdue.length) badges.push(`<span class="hjc-badge overdue">⚠ ${st.overdue.length} overdue</span>`);
-    if(st.over.length) badges.push(`<span class="hjc-badge warn">↑ ${st.over.length} over</span>`);
-    if(st.pct===100&&st.count) badges.push(`<span class="hjc-badge done">✓ Complete</span>`);
-    return `<div class="home-job-card" onclick="selectJobFromHome('${esc(job.id)}')">
-      <div class="hjc-top"><div style="min-width:0"><div class="hjc-name">${esc(job.name)}</div>${job.customer?`<div class="hjc-cust">${dot}<span>${esc(job.customer)}</span></div>`:''}</div>
-      <div class="hjc-pct">${st.pct}%</div></div>
-      <div class="hjc-bar"><div class="hjc-bar-fill" style="width:${st.pct}%"></div></div>
-      <div class="hjc-sub">${st.started} of ${st.count} items started · ${st.rq.toLocaleString()} of ${st.bq.toLocaleString()} units released</div>
-      ${badges.length?`<div class="hjc-badges">${badges.join('')}</div>`:''}</div>`;
-  }).join('');
-  el.innerHTML=`
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;gap:12px">
-      <div><div style="font-size:22px;font-weight:800;letter-spacing:-.02em">Dashboard</div>
-      <div style="font-size:13px;color:var(--text3);margin-top:2px">All jobs at a glance</div></div>
-      ${can('createJob')?`<button class="btn btn-blue" onclick="openNewJobModal()">+ New job</button>`:''}
-    </div>
-    <div class="home-stat-strip">
-      <div class="home-stat"><div class="home-stat-label">Jobs</div><div class="home-stat-value">${jobs.length}</div></div>
-      <div class="home-stat"><div class="home-stat-label">Overall released</div><div class="home-stat-value">${pct}%</div><div class="home-stat-sub">${rq.toLocaleString()} of ${bq.toLocaleString()} units</div></div>
-      <div class="home-stat"><div class="home-stat-label">Items started</div><div class="home-stat-value">${started}<span style="font-size:16px;color:var(--text3)"> / ${totalItems}</span></div></div>
-      <div class="home-stat"><div class="home-stat-label">Overdue items</div><div class="home-stat-value" style="${red}">${allOverdue.length}</div>${allOverdue.length?'<div class="home-stat-sub" style="color:#dc2626">Need attention</div>':''}</div>
-    </div>
-    ${alerts?`<div class="home-alerts">${alerts}</div>`:''}
-    <div class="section-title" style="margin-bottom:.9rem">Jobs (${jobs.length})</div>
-    ${jobs.length?`<div class="home-jobs-grid">${cards}</div>`:`<div style="font-size:13px;color:var(--text3)">No jobs yet. Create one to get started.</div>`}`;
+  // unfinished jobs first, then the ones that moved most recently
+  list.sort((a,b)=>(a.st.pct===100)-(b.st.pct===100) || b.last.localeCompare(a.last) || a.job.name.localeCompare(b.job.name));
+  const active=list.filter(x=>x.st.pct<100).length, sum=f=>list.reduce((n,x)=>n+f(x),0);
+  const row=(click,title,sub,pill)=>`<button class="ch-row" onclick="${click}"><span class="ch-row-t"><b>${title}</b><small>${sub}</small></span>${pill}</button>`;
+  const toJob=id=>`selectJobFromHome('${jsAttr(id)}')`;
+  const plus='<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+
+  const cards=list.map(({job,st,out,deliv,last,reqs})=>`
+    <article class="ch-card">
+      <button class="ch-main" onclick="${toJob(job.id)}" aria-label="Open ${esc(job.name)}">
+        <span class="ch-top"><span><span class="ch-name">${esc(job.name)}</span>${!cust&&job.customer?`<span class="ch-cust"><i style="background:${customerColor(job.customer.trim())}"></i>${esc(job.customer)}</span>`:''}</span><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="ch-pct"><b>${st.pct}%</b> released</span>
+        <span class="meter"><span style="width:${st.pct}%"></span></span>
+        <span class="ch-units">${st.count?`${st.rq.toLocaleString()} of ${st.bq.toLocaleString()} units`:cust?'Material list coming soon':'No material list yet'}${last?` · last release ${fmtShortDate(last)}`:''}</span>
+        <span class="ch-facts">
+          <span><b>${deliv.toLocaleString()}</b>Delivered</span>
+          <span><b>${out.toLocaleString()}</b>Awaiting delivery</span>
+          <span><b>${reqs}</b>Open request${reqs===1?'':'s'}</span>
+        </span>
+      </button>
+      ${cust && _reqAvail && st.count && st.pct<100?`<button class="btn ch-req" onclick="requestFromHome('${jsAttr(job.id)}')">+ Request a release</button>`:''}
+    </article>`).join('');
+
+  // Staff only: late and over-released items, one line each
+  const today=localISODate(), DONE=['Delivered','Installed'], attn=[];
+  if(!cust) list.forEach(({job,st})=>{
+    const late=allReleaseRows.filter(r=>r.job_id===job.id && r.need_by && r.need_by<today && !DONE.includes(r.status) && st.overdue.includes(r.item_id));
+    const items=[...new Set(late.map(r=>r.item_id))];
+    if(items.length) attn.push(row(toJob(job.id),items.length===1?esc(items[0]):`${items.length} items past their need-by date`,`${esc(job.name)} · needed by ${fmtShortDate(late.map(r=>r.need_by).sort()[0])}`,'<span class="rq-pill rq-declined">Overdue</span>'));
+    if(st.over.length) attn.push(row(toJob(job.id),st.over.length===1?esc(st.over[0]):`${st.over.length} items released past the order`,`${esc(job.name)} · more released than ordered`,'<span class="rq-pill rq-open">Over</span>'));
+  });
+
+  // releases logged together (same job, name, day and status) show as one line
+  const m=new Map();
+  for(const r of allReleaseRows){
+    if(!nameOf(r.job_id) || r.status==='Pending') continue;
+    const day=relWhen(r).slice(0,10), k=[r.job_id,r.release_name||'',day,r.status].join('|');
+    const g=m.get(k)||{job_id:r.job_id,name:r.release_name,day,status:r.status||'Released',items:new Set(),qty:0};
+    g.items.add(r.item_id); g.qty+=parseInt(r.qty)||0; m.set(k,g);
+  }
+  const recent=[...m.values()].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,6).map(g=>{
+    const what=g.items.size===1?esc([...g.items][0]):`${g.items.size} items`;
+    return row(toJob(g.job_id), g.name?esc(g.name):what, `${esc(nameOf(g.job_id))} · ${g.name?what+' · ':''}${g.qty.toLocaleString()} units · ${fmtShortDate(g.day)}`, badge(g.status));
+  });
+  const reqs=open.slice(0,5).map(g=>row(cust?toJob(g.job_id):'openRequestsInbox()', g.release_name?esc(g.release_name):`${g.lines.length} item${g.lines.length===1?'':'s'} requested`,
+    `${esc(nameOf(g.job_id))}${!cust&&(g.company||g.pname||g.who)?' · '+esc(g.company||g.pname||g.who):''} · sent ${esc(timeAgo(g.created_at))}${g.needed_by?' · needed by '+fmtShortDate(g.needed_by):''}`, reqPill(g.status)));
+  const panel=(title,rows)=>rows.length?`<section><div class="section-title">${title}</div><div class="ch-list">${rows.join('')}</div></section>`:'';
+  const cols=(...p)=>{ p=p.filter(Boolean); return p.length?`<div class="ch-cols${p.length===1?' one':''}">${p.join('')}</div>`:''; };
+
+  let hero;
+  if(cust){
+    const canReq=_reqAvail && list.some(x=>x.st.count && x.st.pct<100);
+    hero=`<div class="hero-left">
+        <div class="hero-job">${_myCompany?esc(_myCompany):'Welcome back'}</div>
+        <div class="hero-cust">${!jobs.length?'Your jobs will show here.':active?`${active} active job${active===1?'':'s'}${open.length?` · ${open.length} open request${open.length===1?'':'s'}`:''}`:'All jobs fully released'}</div>
+      </div>
+      ${(_myRep||canReq)?`<div class="hero-foot">${repHeroHtml(_myRep)||'<div></div>'}
+        ${canReq?`<button class="hero-req-btn" onclick="requestFromHome()">${plus}Request a release</button>`:''}</div>`:''}`;
+  }else{
+    const bq=sum(x=>x.st.bq), rq=sum(x=>x.st.rq), h=new Date().getHours();
+    const stat=(v,l)=>`<div><b>${v}</b>${l}</div>`;
+    hero=`<div class="hero-left"><div class="hero-job">Good ${h<12?'morning':h<17?'afternoon':'evening'}</div>
+        <div class="hero-cust">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div></div>
+      ${can('createJob')?`<button class="hero-req-btn" onclick="openNewJobModal()">${plus}New job</button>`:''}
+      ${jobs.length?`<div class="hero-foot ch-stats">${stat(active,`Active job${active===1?'':'s'}`)}${stat(`${bq>0?Math.min(100,Math.round(rq/bq*100)):0}%`,'Released overall')}${stat(sum(x=>x.out).toLocaleString(),'Units awaiting delivery')}${stat(open.length,`Open request${open.length===1?'':'s'}`)}</div>`:''}`;
+  }
+  const none=cust?'No jobs are set up on your login yet. Your ULE Group rep can add them.':can('createJob')?'No jobs yet. Create your first one to get started.':'No jobs are assigned to you yet. An admin can add them.';
+  const jobsHtml=`<div class="section-title">${cust?'Your jobs':'Jobs'}</div>${jobs.length?`<div class="ch-grid">${cards}</div>`:`<div class="rq-empty-card">${none}</div>`}`;
+  const html=`<div class="cust-portal-hero ch-hero">${hero}</div>`+(cust
+    ? jobsHtml+cols(panel('Open requests',reqs),panel('Latest releases',recent))
+    : cols(panel('Open requests',reqs),panel('Needs attention',attn.slice(0,6)))+jobsHtml+cols(panel('Latest releases',recent)));
+  if(html===_homeHtml && el.firstElementChild) return;   // nothing changed: don't disturb the page on every sync
+  _homeHtml=html; el.innerHTML=html;
+}
+// Request from the home page: straight to the form for one job, otherwise pick the job first
+async function requestFromHome(jobId){
+  const ready=jobs.filter(j=>{ const st=jobStats(j.id); return st.count && st.pct<100; });
+  if(!jobId && ready.length===1) jobId=ready[0].id;
+  if(jobId){ closeModal(); await selectJob(jobId); openRequestModal(); return; }
+  activeModal={type:'pick-job'};
+  document.getElementById('modal-title').textContent='Which job is it for?';
+  document.getElementById('modal-body').innerHTML=`<div class="ch-list">${ready.map(j=>`<button class="ch-row" onclick="requestFromHome('${jsAttr(j.id)}')"><span class="ch-row-t"><b>${esc(j.name)}</b></span></button>`).join('')}</div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">Cancel</button></div>`;
+  document.getElementById('overlay').classList.add('open');
 }
 
 async function selectJobFromHome(jobId){
@@ -1839,8 +1955,12 @@ function goHome(){
   document.getElementById('job-tabs').style.display='none';
   document.getElementById('main-nav').style.display='none';
   setJobHeader(null);
+  renderSidebar();   // clear the highlighted job
+  ['export-btn','export-pdf-btn','bulk-release-btn'].forEach(id=>{ document.getElementById(id).disabled=true; });   // they need an open job
+  applyRequestUi();
   renderHomeDashboard();
   loadJobReleaseTotals().then(()=>{ if(!currentJobId) renderHomeDashboard(); });
+  loadRequests();
   // deactivate all nav buttons
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
 }
@@ -4472,9 +4592,10 @@ function repFrom(u){
   const r={name:(u.rep_name||'').trim(), phone:(u.rep_phone||'').trim(), email:(u.rep_email||'').trim()};
   return (r.name||r.phone||r.email) ? r : null;
 }
+let _myCompany='';
 async function loadMyRep(){
   if(!currentUser || !isCustomer()){ _myRep=null; return null; }
-  try{ const rows=await sbGet('users',`id=eq.${currentUser.id}&select=rep_name,rep_phone,rep_email`); _myRep=repFrom(rows[0]); }
+  try{ const rows=await sbGet('users',`id=eq.${currentUser.id}&select=company,rep_name,rep_phone,rep_email`); _myRep=repFrom(rows[0]); _myCompany=((rows[0]||{}).company||'').trim(); }
   catch(e){ _myRep=null; }   // columns not installed yet
   return _myRep;
 }
@@ -4544,7 +4665,7 @@ async function loadRequests(){
   if(!_reqAvail) return;
   try{
     if(isCustomer()){
-      _myReqs = currentJobId ? await sbGet('release_requests',`job_id=eq.${encodeURIComponent(currentJobId)}&order=created_at.desc&limit=300`) : [];
+      _myReqs = await sbGet('release_requests',`${currentJobId?`job_id=eq.${encodeURIComponent(currentJobId)}&`:''}order=created_at.desc&limit=300`);
     }else{
       const rows=await sbGet('release_requests','status=eq.open&order=created_at.asc&limit=1000');
       const vis=new Set(jobs.map(j=>j.id));
@@ -4553,6 +4674,7 @@ async function loadRequests(){
   }catch(e){ /* keep last good list */ }
   updateReqBadge();
   if(isCustomer()) renderMyRequests();
+  if(!currentJobId && !_modalOpen()) renderHomeDashboard();
 }
 function groupRequests(list){
   const m=new Map();
@@ -4796,34 +4918,6 @@ async function declineRequest(gid){
 }
 
 // Admin: edit a customer's rep contact
-function toggleRepForm(uid, show){
-  const f=document.getElementById('repf-'+uid), l=document.getElementById('repl-'+uid);
-  if(f) f.style.display=show?'block':'none'; if(l) l.style.display=show?'none':'flex';
-}
-function repFillFromStaff(uid, sel){
-  const s=(window._adminStaff||[]).find(x=>x.id===sel.value); if(!s) return;
-  const n=document.getElementById('repn-'+uid), e=document.getElementById('repe-'+uid);
-  if(n) n.value=s.username; if(e && s.email) e.value=s.email;
-  sel.value='';
-}
-async function saveRep(uid){
-  const v=id=>((document.getElementById(id+uid)||{}).value||'').trim()||null;
-  const body={rep_name:v('repn-'),rep_phone:v('repp-'),rep_email:v('repe-')};
-  const all=document.getElementById('repall-'+uid);
-  const users=window._adminUsers||[];
-  const me=users.find(u=>u.id===uid);
-  const targets=[uid];
-  if(all && all.checked && me && me.company){
-    users.filter(u=>u.id!==uid && u.role==='customer' && (u.company||'').trim().toLowerCase()===me.company.trim().toLowerCase()).forEach(u=>targets.push(u.id));
-  }
-  try{
-    for(const id of targets) await sbPatch('users',id,body);
-    _repCache={};
-    toast(targets.length>1?`✓ Rep saved for ${targets.length} logins`:'✓ Rep saved');
-    openAdminPanel();
-  }catch(e){ alert('Could not save rep info: '+e); }
-}
-
 // ─── Auth & session ───────────────────────────────────────────────────────────
 let currentUser = null; // {id, username, role}
 
@@ -4865,7 +4959,8 @@ function startSession(s, legacy){
 function clearSession(){
   showSideSwitch(false);
   currentUser = null; _sessTok = null;
-  _myRep=undefined; _repCache={}; _reqAvail=null; _openReqs=[]; _myReqs=[]; _fulfillGroup=null;
+  _myRep=undefined; _myCompany=''; _homeHtml=''; _repCache={}; _reqAvail=null;
+  const _hd=document.getElementById('home-dash'); if(_hd) _hd.innerHTML='';   // don't leave one login's jobs behind for the next _openReqs=[]; _myReqs=[]; _fulfillGroup=null;
   const _rb=document.getElementById('request-btn'); if(_rb) _rb.style.display='none';
   const _ib=document.getElementById('req-inbox-btn'); if(_ib) _ib.style.display='none';
   try { localStorage.removeItem('ule-session'); } catch(e){}
@@ -5017,7 +5112,6 @@ function showApp() {
   const acts=document.getElementById('activity-section'); if(acts) acts.style.display = isCustomer() ? 'none' : '';  // hide internal team activity from customers
   const showCreate = can('createJob');
   document.getElementById('new-job-btn').style.display = showCreate ? 'flex' : 'none';
-  document.getElementById('no-job-create-btn').style.display = showCreate ? '' : 'none';
   applyRequestUi();
   document.getElementById('no-job-sub').textContent = showCreate
     ? 'Choose a job from the sidebar, or create a new one to get started.'
@@ -5147,143 +5241,232 @@ async function bulkMarkDelivered(){
   setBtnLoading('bulk-deliver-btn',false,'Mark all Released as Delivered');
 }
 
-async function openAdminPanel() {
+// Admin: Customers · Team · Job access · Settings. Lists stay short; everything
+// about one person (or one job) is on its own page behind a click.
+let _adm={tab:'customers',user:null,job:null,adding:false,q:'',made:null};
+let _admAsn=[], _admInvites=[], _admCols={rep:true,notify:true,vpesEmail:true};
+async function openAdminPanel(keep){
   if(!can('manageUsers')){ toast('You do not have access to the admin panel.'); return; }
+  if(!keep) _adm={tab:'customers',user:null,job:null,adding:false,q:'',made:null};
   await securityCheck();
-  activeModal = {type:'admin'};
-  document.getElementById('modal-title').textContent = '⚙ Admin Panel';
-  document.getElementById('modal-body').innerHTML = '<div class="empty-state"><span class="spinner"></span> Loading...</div>';
+  activeModal={type:'admin'};
+  document.getElementById('modal-title').textContent='Admin';
+  if(!keep) document.getElementById('modal-body').innerHTML='<div class="empty-state"><span class="spinner"></span> Loading...</div>';
   document.getElementById('overlay').classList.add('open');
-  try {
-    let users, repCols=true, notifyCols=true;
-    try{ users = await sbGet('users', 'order=created_at.asc&select=id,username,role,created_at,email,company,rep_name,rep_phone,rep_email,notify_pref,notify_requests'); }
-    catch(eN){ notifyCols=false; try{ users = await sbGet('users', 'order=created_at.asc&select=id,username,role,created_at,email,company,rep_name,rep_phone,rep_email'); }
-    catch(e0){ repCols=false; try{ users = await sbGet('users', 'order=created_at.asc&select=id,username,role,created_at,email,company'); }
-    catch(e){ try{ users = await sbGet('users', 'order=created_at.asc&select=id,username,role,created_at,email'); }
-      catch(e2){ users = await sbGet('users', 'order=created_at.asc&select=id,username,role,created_at'); } } } } // email/company/rep/notify columns may not exist pre-migration
-    window._adminUsers = users;
-    window._adminStaff = users.filter(u=>u.role!=='customer');
-    const repBlock=(u)=>{
-      if(u.role!=='customer') return '';
-      if(!repCols) return `<div class="rep-box" style="color:var(--text3)">ULE rep contact: run the Stage 4 SQL to turn this on.</div>`;
-      const r=repFrom(u);
-      const sameCo=u.company?users.filter(x=>x.id!==u.id&&x.role==='customer'&&(x.company||'').trim().toLowerCase()===u.company.trim().toLowerCase()).length:0;
-      return `<div class="rep-box">
-        <div class="rep-line" id="repl-${u.id}"><span class="lbl">ULE rep</span>
-          ${r?`<span>${[r.name,r.phone,r.email].filter(Boolean).map(esc).join(' · ')}</span>`:'<span style="color:var(--amber)">Not set — customer sees no rep contact</span>'}
-          <button class="btn" style="height:22px;font-size:11px;margin-left:auto" onclick="toggleRepForm('${u.id}',true)">${r?'Edit':'Set rep'}</button></div>
-        <div class="rep-form" id="repf-${u.id}" style="display:none">
-          <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr">
-            <input id="repn-${u.id}" placeholder="Rep name" value="${esc(u.rep_name||'')}">
-            <input id="repp-${u.id}" placeholder="Phone" value="${esc(u.rep_phone||'')}">
-            <input id="repe-${u.id}" placeholder="Email" value="${esc(u.rep_email||'')}">
-          </div>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">
-            <select onchange="repFillFromStaff('${u.id}',this)"><option value="">Fill from team member…</option>${window._adminStaff.map(s=>`<option value="${s.id}">${esc(s.username)}</option>`).join('')}</select>
-            ${sameCo?`<label style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text2)"><input type="checkbox" id="repall-${u.id}" style="height:auto"> Also apply to the other ${sameCo} ${esc(u.company)} login${sameCo!==1?'s':''}</label>`:''}
-            <span style="flex:1"></span>
-            <button class="btn" style="height:26px;font-size:11.5px" onclick="toggleRepForm('${u.id}',false)">Cancel</button>
-            <button class="btn btn-blue" style="height:26px;font-size:11.5px" onclick="saveRep('${u.id}')">Save rep</button>
-          </div>
-        </div>
-      </div>`;
-    };
-    const invites = await sbGet('invites', 'order=created_at.desc&limit=10&select=id,token,used_at,created_at');
-    let assignments = [];
-    try{ assignments = await sbGet('job_assignments', 'select=id,job_id,user_id'); }
-    catch(e){ /* job_assignments table may not exist yet — assignment UI just shows empty */ }
-    const byUser={};
-    for(const a of assignments){ (byUser[a.user_id]=byUser[a.user_id]||[]).push(a); }
-    const jobName=id=>{const j=jobs.find(x=>x.id===id);return j?j.name:id;};
-    // One user card (role dropdown, email/pw/remove, job assignments)
-    const userRow=(u)=>`
-        <div style="border:1px solid var(--border);border-radius:8px;margin-bottom:.5rem;overflow:hidden">
-        <div class="admin-user-row" style="border:none;margin:0">
-          <div class="user-avatar" style="width:28px;height:28px;font-size:12px">${u.username.slice(0,2).toUpperCase()}</div>
-          <div class="admin-user-info">
-            <div class="admin-user-name">${esc(u.username)} ${u.company?`<span style="font-size:10px;font-weight:600;background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:1px 8px;margin-left:4px;color:var(--text2)">🏢 ${esc(u.company)}</span>`:''} ${u.id===currentUser.id?'<span style="font-size:10px;color:var(--text3)">(you)</span>':''}</div>
-            <div class="admin-user-meta">Joined ${new Date(u.created_at).toLocaleDateString()} ${u.email?'· '+esc(u.email):'· <span style="color:var(--amber)">no email — gets no notifications</span>'}</div>
-            ${notifyCols?`<div class="admin-notify">
-              <label>Emails <select onchange="adminSetNotify('${u.id}',{notify_pref:this.value})">
-                ${[['all','All updates'],['weekly','Friday summary only'],['off','Off']].map(([v,l])=>`<option value="${v}"${(u.notify_pref||'all')===v?' selected':''}>${l}</option>`).join('')}
-              </select></label>
-              ${u.role!=='customer'?`<label class="chk"><input type="checkbox"${u.notify_requests?' checked':''} onchange="adminSetNotify('${u.id}',{notify_requests:this.checked})"> New request alerts</label>`:''}
-            </div>`:''}
-          </div>
-          ${u.id===currentUser.id
-            ? `<span class="role-badge role-admin">${ROLE_LABELS[u.role]||u.role}</span>`
-            : `<select onchange="changeUserRole('${u.id}',this.value)" title="Set this user's role" style="height:24px;font-size:11px;border:1px solid var(--border2);border-radius:6px;background:var(--surface2);color:var(--text);padding:0 5px">
-                 ${ROLES.map(rv=>`<option value="${rv}"${u.role===rv?' selected':''}>${ROLE_LABELS[rv]}</option>`).join('')}
-                 ${ROLES.includes(u.role)?'':`<option value="${esc(u.role)}" selected>${esc(u.role)} (legacy)</option>`}
-               </select>`}
-          <button class="btn" style="height:24px;font-size:11px" onclick="setUserCompany('${u.id}','${esc(u.username)}','${esc(u.company||'')}')" title="Set company / organization">🏢 Company</button>
-          <button class="btn" style="height:24px;font-size:11px" onclick="setUserEmail('${u.id}','${esc(u.username)}','${esc(u.email||'')}')" title="Set email for password resets">✉ Email</button>
-          <button class="btn" style="height:24px;font-size:11px" onclick="resetUserPassword('${u.id}','${esc(u.username)}')" title="Set a new password for this user">Reset PW</button>
-          ${u.id!==currentUser.id?`<button class="btn" style="height:24px;font-size:11px;color:var(--red)" onclick="deleteUser('${u.id}','${esc(u.username)}')">Remove</button>`:''}
-        </div>
-        ${u.role==='admin'?`<div style="padding:0 .75rem .6rem;font-size:11px;color:var(--text3)">Sees all jobs</div>`:`
-        <div style="padding:0 .75rem .6rem">
-          <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
-            ${(byUser[u.id]||[]).map(a=>`<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);border-radius:99px;padding:2px 4px 2px 9px">${esc(jobName(a.job_id))}<button onclick="adminUnassign('${a.id}')" style="background:none;border:none;cursor:pointer;color:var(--blue);font-size:12px;line-height:1;padding:0 2px" title="Unassign">✕</button></span>`).join('')||'<span style="font-size:11px;color:var(--text3)">No jobs assigned</span>'}
-            <select onchange="if(this.value){adminAssign('${u.id}',this.value)}" style="height:24px;font-size:11px;border:1px solid var(--border2);border-radius:6px;background:var(--surface2);color:var(--text);padding:0 4px">
-              <option value="">+ Assign job…</option>
-              ${jobs.filter(j=>!(byUser[u.id]||[]).some(a=>a.job_id===j.id)).map(j=>`<option value="${esc(j.id)}">${esc(j.name)}</option>`).join('')}
-            </select>
-          </div>
-          ${repBlock(u)}
-        </div>`}
-        </div>`;
-    // Group users by role so staff and customers are clearly separated
-    const byRole={}; users.forEach(u=>{ (byRole[u.role]=byRole[u.role]||[]).push(u); });
-    Object.values(byRole).forEach(arr=>arr.sort((a,b)=>(a.company||'￿').toLowerCase().localeCompare((b.company||'￿').toLowerCase()) || a.username.toLowerCase().localeCompare(b.username.toLowerCase())));
-    const groupTitle={admin:'Admins',pm:'Project Managers',coordinator:'Job Coordinators',member:'Members (legacy)',customer:'Customers'};
-    const sectionHead=(label,n,mt)=>`<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:${mt||'.1rem'} 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid var(--border2)">${label} <span style="font-size:11px;font-weight:600;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:1px 8px">${n}</span></div>`;
-    const groupHead=(role,n)=>`<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:.55rem 0 .35rem">${groupTitle[role]||role} · ${n}</div>`;
-    const renderRoleGroup=(role)=>{ const arr=byRole[role]; if(!arr||!arr.length) return ''; return groupHead(role,arr.length)+arr.map(userRow).join(''); };
-    const staffRoles=['admin','pm','coordinator','member'];
-    const otherRoles=Object.keys(byRole).filter(r=>!['admin','pm','coordinator','member','customer'].includes(r));
-    const staffCount=staffRoles.concat(otherRoles).reduce((s,r)=>s+((byRole[r]||[]).length),0);
-    const custCount=(byRole.customer||[]).length;
-    const staffHtml=staffRoles.map(renderRoleGroup).join('')+otherRoles.map(renderRoleGroup).join('');
-    const usersHtml=
-      sectionHead('🛠 ULE Team',staffCount)+
-      (staffHtml||'<p style="font-size:12px;color:var(--text3);margin:0 0 .5rem">No staff accounts yet.</p>')+
-      sectionHead('👤 Customers',custCount,'1.3rem')+
-      (renderRoleGroup('customer')||'<p style="font-size:12px;color:var(--text3);margin:0 0 .5rem">No customer accounts yet.</p>');
-    const secMsg = {ok:['var(--green)','var(--green-bg)','Secure sign-in active — the database recognizes your session.'],
-      no_token:['var(--red)','var(--red-bg)','Security check FAILED — your sign-in token is not reaching the database. Do not run the lockdown step yet.'],
-      not_installed:['var(--amber)','var(--amber-bg)','Database security update not installed yet (Stage 1).'],
-      legacy:['var(--amber)','var(--amber-bg)','You signed in before the security update — sign out and back in to use secure sign-in.'],
-      expired:['var(--amber)','var(--amber-bg)','Session expired.'],
-      error:['var(--amber)','var(--amber-bg)','Security check could not run (network). Try again.'],
-      unknown:['var(--amber)','var(--amber-bg)','Security check still running — reopen this panel in a few seconds.']}[_secStatus] || [];
-    document.getElementById('modal-body').innerHTML = `
-      <div id="sec-status" style="border-radius:9px;padding:.6rem .8rem;margin-bottom:1rem;font-size:12.5px;font-weight:600;color:${secMsg[0]};background:${secMsg[1]}">${secMsg[2]||''}</div>
-      ${notifyCols?`<div class="admin-test-mail">
-        <div><b>Email notifications</b><span>Send a test to check delivery.</span></div>
-        <input type="email" id="test-mail-to" value="${esc((users.find(x=>x.id===currentUser.id)||{}).email||'')}" placeholder="you@ulegroup.com">
-        <button class="btn" onclick="sendTestEmail()">Send test</button>
-      </div>`:''}
-      <div class="sec-label">Team &amp; clients (${users.length})</div>
-      ${usersHtml}
+  try{ await admLoad(); if(activeModal && activeModal.type==='admin') admRender(); }
+  catch(e){ document.getElementById('modal-body').innerHTML=`<p style="color:var(--red);font-size:13px">Error loading the admin panel: ${esc(String(e))}</p>`; }
+}
+async function admLoad(){
+  const base='id,username,role,created_at,email,company', rep=',rep_name,rep_phone,rep_email', ntf=',notify_pref,notify_requests';
+  // newest first: later columns arrive with later database scripts
+  const tries=[[base+rep+ntf+',side,email_vpes',1,1,1],[base+rep+ntf+',side',1,1,0],[base+rep+ntf,1,1,0],[base+rep,1,0,0],[base,0,0,0]];
+  let users=null, last;
+  for(const [sel,r,n,v] of tries){
+    try{ users=await sbGet('users',`order=created_at.asc&select=${sel}`); _admCols={rep:!!r,notify:!!n,vpesEmail:!!v}; break; }catch(e){ last=e; }
+  }
+  if(!users) throw last;
+  window._adminUsers=users;
+  try{ _admAsn=await sbGet('job_assignments','select=id,job_id,user_id'); }catch(e){ _admAsn=[]; }
+  try{ _admInvites=PAGE_SIDE==='ule'?await sbGet('invites','order=created_at.desc&limit=10&select=id,token,used_at,created_at'):[]; }catch(e){ _admInvites=[]; }
+}
+const admUsers=()=>window._adminUsers||[];
+const admUser=id=>admUsers().find(u=>u.id===id);
+const admJobsOf=uid=>_admAsn.filter(a=>a.user_id===uid && jobs.some(j=>j.id===a.job_id));
+const admByName=(a,b)=>a.username.toLowerCase().localeCompare(b.username.toLowerCase());
+// The address this side's emails go to
+const admEmail=u=>(PAGE_SIDE==='vpes' && u.email_vpes) || u.email || '';
+const admPlural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function admGo(tab){ _adm={tab,user:null,job:null,adding:false,q:'',made:null}; admRender(); }
+function admOpen(what,id){ _adm.user=what==='user'?id:null; _adm.job=what==='job'?id:null; _adm.adding=what==='add'; _adm.made=null; admRender(); }
+function admRender(){
+  const people=admUsers(), cust=people.filter(u=>u.role==='customer'), team=people.filter(u=>u.role!=='customer');
+  const tabs=[['customers','Customers',cust.length],['team','Team',team.length],['jobs','Job access',jobs.length],['settings','Settings','']];
+  const u=_adm.user&&admUser(_adm.user), j=_adm.job&&jobs.find(x=>x.id===_adm.job);
+  const page=u?admUserPage(u):j?admJobPage(j):_adm.adding?admAddPage():_adm.tab==='settings'?admSettingsPage():admListPage();
+  document.getElementById('modal-body').innerHTML=`<div class="adm" id="adm">
+    <nav class="adm-nav" aria-label="Admin sections">${tabs.map(([k,l,n])=>`<button onclick="admGo('${k}')"${_adm.tab===k?' aria-current="page"':''}>${l}${n===''?'':`<span>${n}</span>`}</button>`).join('')}</nav>
+    <div class="adm-main">${page}</div></div>`;
+  if(!u && !j && !_adm.adding && _adm.tab!=='settings') admFilter();
+  const mb=document.getElementById('modal-body'); mb.scrollTop=0; const md=mb.closest('.modal'); if(md) md.scrollTop=0;
+}
 
-      <div class="sec-label" style="margin-top:1rem">Invite links</div>
-      <p style="font-size:12px;color:var(--text3);margin-bottom:.6rem">Each link can be used once. Send to a team member to let them create an account.</p>
-      <button class="btn btn-blue" style="margin-bottom:.75rem" onclick="generateInvite()">+ Generate invite link</button>
-      <div id="invite-list">
-        ${invites.filter(i=>!i.used_at).map(i=>`
-          <div style="display:flex;align-items:center;gap:8px;padding:.5rem .75rem;background:var(--surface2);border:1px solid var(--border);border-radius:7px;margin-bottom:.35rem;font-size:12px">
-            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--blue);font-family:'DM Mono',monospace">${window.location.origin+window.location.pathname}?invite=${i.token}</span>
-            <button class="btn" style="height:24px;font-size:11px;flex-shrink:0" onclick="copyInvite('${i.token}')">Copy</button>
-          </div>`).join('')}
-        ${invites.filter(i=>!i.used_at).length===0?'<p style="font-size:12px;color:var(--text3)">No active invite links.</p>':''}
-      </div>
+// ── Lists ──
+function admListPage(){
+  const t=_adm.tab, intro={customers:'Contractor logins. Each one sees only the jobs you give it.',team:'Your own people and what they can do.',jobs:'Pick a job to choose who can see it.'}[t];
+  return `<div class="adm-head"><div><h2>${{customers:'Customers',team:'Team',jobs:'Job access'}[t]}</h2><p>${intro}</p></div>
+      ${t==='jobs'?'':`<button class="btn btn-blue" id="adm-add" onclick="admOpen('add')">+ Add ${t==='team'?'team member':'customer'}</button>`}</div>
+    <input class="adm-search" id="adm-q" type="search" placeholder="${t==='jobs'?'Search jobs or customers…':'Search by name, company or email…'}" aria-label="Search" value="${esc(_adm.q)}" oninput="_adm.q=this.value;admFilter()">
+    <div id="adm-list"></div>`;
+}
+function admFilter(){
+  const el=document.getElementById('adm-list'); if(!el) return;
+  const q=_adm.q.trim().toLowerCase(), hit=(...s)=>!q||s.some(x=>String(x||'').toLowerCase().includes(q));
+  const group=(title,rows)=>rows.length?`<div class="adm-group"><h3>${esc(title)}</h3><div class="adm-rows">${rows.join('')}</div></div>`:'';
+  const chip=(t,cls)=>`<span class="adm-chip ${cls||''}">${t}</span>`;
+  const row=(kind,id,av,title,sub,chips)=>`<button class="adm-row" onclick="admOpen('${kind}','${jsAttr(id)}')">${av}<span class="adm-row-t"><b>${title}</b><small>${sub}</small></span><span class="adm-chips">${chips}</span><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  const face=u=>`<span class="user-avatar">${esc(u.username.slice(0,2).toUpperCase())}</span>`;
+  let html='';
+  if(_adm.tab==='jobs'){
+    const by={}; jobs.filter(j=>hit(j.name,j.customer)).forEach(j=>{ const k=(j.customer||'').trim()||'No customer set'; (by[k]=by[k]||[]).push(j); });
+    html=Object.keys(by).sort().map(k=>group(k,by[k].map(j=>{
+      const on=_admAsn.filter(a=>a.job_id===j.id).map(a=>admUser(a.user_id)).filter(Boolean), c=on.filter(u=>u.role==='customer');
+      return row('job',j.id,'',esc(j.name),on.length?on.map(u=>esc(u.username)).join(', '):'Only admins can see this job',c.length?chip(admPlural(c.length,'customer')):chip('No customer','warn'));
+    }))).join('');
+  }else if(_adm.tab==='team'){
+    const roles=[['admin','Admins'],['pm','Project Managers'],['coordinator','Job Coordinators']];
+    const known=roles.map(r=>r[0]), team=admUsers().filter(u=>u.role!=='customer' && hit(u.username,admEmail(u),ROLE_LABELS[u.role])).sort(admByName);
+    const tr=u=>row('user',u.id,face(u),esc(u.username)+(u.id===currentUser.id?' <i>you</i>':''),esc(admEmail(u)||'No email'),
+      (u.side==='both'?chip('ULE + VPES'):'')+(u.notify_requests?chip('Gets request alerts'):'')+(admEmail(u)?'':chip('No email','warn'))+(u.role==='admin'?chip('All jobs'):chip(admPlural(admJobsOf(u.id).length,'job'),admJobsOf(u.id).length?'':'warn')));
+    html=roles.map(([r,l])=>group(l,team.filter(u=>u.role===r).map(tr))).join('')+group('Other',team.filter(u=>!known.includes(u.role)).map(tr));
+  }else{
+    const by={}; admUsers().filter(u=>u.role==='customer' && hit(u.username,u.company,u.email)).sort(admByName).forEach(u=>{ const k=(u.company||'').trim()||'No company set'; (by[k]=by[k]||[]).push(u); });
+    html=Object.keys(by).sort((a,b)=>(a==='No company set')-(b==='No company set')||a.localeCompare(b)).map(k=>group(k,by[k].map(u=>{
+      const n=admJobsOf(u.id).length;
+      return row('user',u.id,face(u),esc(u.username),esc(admEmail(u)||'No email, so no updates'),
+        (n?chip(admPlural(n,'job')):chip('No jobs','warn'))+(_admCols.rep&&!repFrom(u)?chip('No rep','warn'):'')+(admEmail(u)?'':chip('No email','warn')));
+    }))).join('');
+  }
+  el.innerHTML=html||`<div class="rq-empty-card">${q?'Nothing matches your search.':_adm.tab==='customers'?'No customer logins yet. Add one to get started.':'Nothing here yet.'}</div>`;
+}
 
-      <div class="sec-label" style="margin-top:1rem">Bulk status update</div>
-      <p style="font-size:12px;color:var(--text3);margin-bottom:.6rem">Change every release marked <b>Released</b> (all jobs) to <b>Delivered</b>. Pending and Installed releases are not touched.</p>
-      <button class="btn" id="bulk-deliver-btn" onclick="bulkMarkDelivered()">Mark all Released as Delivered</button>
-      <div class="modal-actions"><button class="btn" onclick="closeModal()">Close</button></div>`;
-  } catch(e) { document.getElementById('modal-body').innerHTML=`<p style="color:var(--red);font-size:13px">Error loading admin panel: ${e}</p>`; }
+// ── One person ──
+const admField=(id,label,val,attrs)=>`<div class="form-row"><label for="${id}">${label}</label><input id="${id}" value="${esc(val||'')}" autocomplete="off" ${attrs||''}></div>`;
+const admRoleOptions=cur=>ROLES.map(r=>`<option value="${r}"${cur===r?' selected':''}>${ROLE_LABELS[r]}: ${{admin:'everything, all jobs',pm:'creates jobs, logs releases',coordinator:'logs releases',customer:'views assigned jobs, requests releases'}[r]}</option>`).join('')+(ROLES.includes(cur)?'':`<option value="${esc(cur)}" selected>${esc(cur)} (legacy)</option>`);
+const admCompanies=()=>`<datalist id="adm-cos">${[...new Set(admUsers().map(u=>(u.company||'').trim()).concat(jobs.map(j=>(j.customer||'').trim())).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+function admUserPage(u){
+  const cust=u.role==='customer', me=u.id===currentUser.id, both=u.side==='both';
+  const same=u.company?admUsers().filter(x=>x.id!==u.id&&x.role==='customer'&&(x.company||'').trim().toLowerCase()===u.company.trim().toLowerCase()).length:0;
+  const team=admUsers().filter(x=>x.role!=='customer').sort(admByName);
+  const made=_adm.made;
+  return `<button class="adm-back" onclick="admGo('${_adm.tab}')">‹ ${{customers:'Customers',team:'Team',jobs:'Job access'}[_adm.tab]||'Back'}</button>
+    <div class="adm-head"><div class="adm-who"><span class="user-avatar">${esc(u.username.slice(0,2).toUpperCase())}</span><div><h2>${esc(u.username)}${me?' <i>you</i>':''}</h2><p>${[u.company&&esc(u.company),ROLE_LABELS[u.role]||esc(u.role),both&&'ULE + VPES','joined '+new Date(u.created_at).toLocaleDateString()].filter(Boolean).join(' · ')}</p></div></div></div>
+    ${made?`<div class="adm-made"><div><b>Login created.</b> Password: <b>${esc(made.p)}</b><br>This is the only time it shows.${u.role!=='admin'?' Next, choose their jobs below.':''}</div><button class="btn" onclick="admCopyMade()">Copy login details</button></div>`:''}
+    ${u.role==='admin'?'':`<section class="adm-card"><h3>Jobs they can see</h3><p class="adm-note">Changes save right away.</p>${admJobChecks(u)}</section>`}
+    <section class="adm-card"><h3>Details</h3>
+      <div class="form-grid">
+        ${admField('au-co','Company',u.company,'list="adm-cos"')}
+        <div class="form-row"><label for="au-role">Access</label><select id="au-role"${me?' disabled title="You can\'t change your own access"':''}>${admRoleOptions(u.role)}</select></div>
+        ${both&&_admCols.vpesEmail?admField('au-em','Email for ULE',u.email,'type="email"')+admField('au-emv','Email for VPES',u.email_vpes,`type="email" placeholder="${esc(u.email||'Same as ULE')}"`):admField('au-em','Email',u.email,'type="email"')}
+        ${cust&&_admCols.notify?`<div class="form-row"><label for="au-np">Emails they get</label><select id="au-np">${[['all','All updates'],['weekly','Friday summary only'],['off','None']].map(([v,l])=>`<option value="${v}"${(u.notify_pref||'all')===v?' selected':''}>${l}</option>`).join('')}</select></div>`:''}
+      </div>${admCompanies()}
+      ${!cust&&_admCols.notify?`<label class="adm-check"><input type="checkbox" id="au-nr"${u.notify_requests?' checked':''}><span>Email them when a customer requests a release${both&&_admCols.vpesEmail?'<small>ULE requests go to the ULE email, VPES requests to the VPES email.</small>':''}</span></label>`:''}
+      ${cust&&_admCols.rep?`<h4>Their rep <small>Shown on their home page and in emails. Request alerts and replies go to this email.</small></h4>
+        <div class="form-grid adm-3">${admField('au-rn','Name',u.rep_name)}${admField('au-rp','Phone',u.rep_phone,'type="tel"')}${admField('au-re','Email',u.rep_email,'type="email"')}</div>
+        <div class="adm-line"><select aria-label="Fill rep from a team member" onchange="admFillRep(this)"><option value="">Fill from team member…</option>${team.map(s=>`<option value="${s.id}">${esc(s.username)}</option>`).join('')}</select>
+        ${same?`<label class="adm-check"><input type="checkbox" id="au-all"><span>Use this rep for the other ${admPlural(same,'login')} at ${esc(u.company)}</span></label>`:''}</div>`:''}
+      <div class="adm-save"><span class="adm-err" id="au-err" role="alert"></span><button class="btn btn-blue" id="au-save" onclick="admSaveUser('${u.id}')">Save changes</button></div>
+    </section>
+    <section class="adm-card"><h3>Login</h3><div class="adm-line"><button class="btn" onclick="resetUserPassword('${u.id}','${jsAttr(u.username)}')">Reset password</button>
+      ${me?'':`<button class="btn adm-danger" onclick="deleteUser('${u.id}','${jsAttr(u.username)}')">Remove login</button>`}</div></section>`;
+}
+function admChecks(rows){ return `<div class="adm-checks">${rows.join('')}</div>`; }
+function admJobChecks(u){
+  if(!jobs.length) return '<p class="adm-note">No jobs yet.</p>';
+  const on=new Set(_admAsn.filter(a=>a.user_id===u.id).map(a=>a.job_id)), co=(u.company||'').trim().toLowerCase();
+  // their own company's jobs first
+  const list=[...jobs].sort((a,b)=>((b.customer||'').trim().toLowerCase()===co)-((a.customer||'').trim().toLowerCase()===co)||a.name.localeCompare(b.name));
+  return admChecks(list.map(j=>`<label class="adm-check"><input type="checkbox"${on.has(j.id)?' checked':''} onchange="admSetAccess('${u.id}','${jsAttr(j.id)}',this)"><span>${esc(j.name)}${j.customer?`<small>${esc(j.customer)}</small>`:''}</span></label>`));
+}
+function admFillRep(sel){
+  const s=admUser(sel.value); sel.value=''; if(!s) return;
+  document.getElementById('au-rn').value=s.username;
+  if(admEmail(s)) document.getElementById('au-re').value=admEmail(s);
+}
+const admValidEmail=e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+async function admSaveUser(id){
+  const u=admUser(id), err=document.getElementById('au-err'); if(!u) return;
+  const v=x=>{ const el=document.getElementById(x); return el?(el.value.trim()||null):undefined; };
+  const body={company:v('au-co'),email:v('au-em'),email_vpes:v('au-emv'),rep_name:v('au-rn'),rep_phone:v('au-rp'),rep_email:v('au-re'),notify_pref:v('au-np')};
+  const nr=document.getElementById('au-nr'); if(nr) body.notify_requests=nr.checked;
+  const role=v('au-role'); if(role && role!==u.role && u.id!==currentUser.id) body.role=role;
+  Object.keys(body).forEach(k=>body[k]===undefined && delete body[k]);
+  err.textContent='';
+  for(const k of ['email','email_vpes','rep_email']) if(body[k] && !admValidEmail(body[k])){ err.textContent=`${body[k]} isn't a valid email address.`; return; }
+  const all=document.getElementById('au-all');
+  const others=all&&all.checked?admUsers().filter(x=>x.id!==id&&x.role==='customer'&&(x.company||'').trim().toLowerCase()===u.company.trim().toLowerCase()):[];
+  setBtnLoading('au-save',true,'Saving…');
+  try{
+    const r=await sbPatch('users',id,body);
+    if(!r.length) throw "You don't have permission to change this login.";
+    for(const o of others) await sbPatch('users',o.id,{rep_name:body.rep_name,rep_phone:body.rep_phone,rep_email:body.rep_email});
+    _repCache={};
+    if(body.role) _adm.tab=body.role==='customer'?'customers':'team';
+    toast(others.length?`✓ Saved, and the rep set on ${admPlural(others.length+1,'login')}`:'✓ Saved');
+    await openAdminPanel(true);
+  }catch(e){ err.textContent='Could not save: '+String(e.message||e); setBtnLoading('au-save',false,'Save changes'); }
+}
+async function admSetAccess(uid, jobId, box){
+  if(!can('manageUsers')) return;
+  box.disabled=true;
+  try{
+    if(box.checked) await sbPost('job_assignments',{job_id:jobId,user_id:uid});
+    else for(const a of _admAsn.filter(a=>a.user_id===uid&&a.job_id===jobId)) await sbDelete('job_assignments',a.id);
+    _admAsn=await sbGet('job_assignments','select=id,job_id,user_id'); _repCache={};
+    toast(box.checked?'✓ Access given':'✓ Access removed');
+  }catch(e){ box.checked=!box.checked; alert('Could not change job access: '+String(e.message||e)); }
+  box.disabled=false;
+}
+
+// ── One job ──
+function admJobPage(j){
+  const on=new Set(_admAsn.filter(a=>a.job_id===j.id).map(a=>a.user_id)), jc=(j.customer||'').trim().toLowerCase();
+  const own=u=>(u.company||'').trim().toLowerCase()===jc&&!!jc;
+  const line=u=>`<label class="adm-check"><input type="checkbox"${on.has(u.id)?' checked':''} onchange="admSetAccess('${u.id}','${jsAttr(j.id)}',this)"><span>${esc(u.username)}<small>${esc(u.role==='customer'?(u.company||'No company set'):(ROLE_LABELS[u.role]||u.role))}</small></span></label>`;
+  const cust=admUsers().filter(u=>u.role==='customer').sort((a,b)=>own(b)-own(a)||(a.company||'').localeCompare(b.company||'')||admByName(a,b));
+  const team=admUsers().filter(u=>u.role!=='customer'&&u.role!=='admin').sort(admByName);
+  return `<button class="adm-back" onclick="admGo('jobs')">‹ Job access</button>
+    <div class="adm-head"><div><h2>${esc(j.name)}</h2><p>${j.customer?esc(j.customer)+' · ':''}Check who can see this job. Changes save right away.</p></div></div>
+    <section class="adm-card"><h3>Customers</h3>${cust.length?admChecks(cust.map(line)):'<p class="adm-note">No customer logins yet.</p>'}</section>
+    <section class="adm-card"><h3>Team</h3>${team.length?admChecks(team.map(line)):''}<p class="adm-note">Admins always see every job.</p></section>`;
+}
+
+// ── Add a login ──
+function admAddPage(){
+  const team=_adm.tab==='team';
+  return `<button class="adm-back" onclick="admGo('${_adm.tab}')">‹ ${team?'Team':'Customers'}</button>
+    <div class="adm-head"><div><h2>Add ${team?'a team member':'a customer'}</h2><p>You choose the username and password, then pass them on. Job access comes next.</p></div></div>
+    <section class="adm-card"><div class="form-grid">
+      ${admField('an-u','Username','','autocapitalize="none" spellcheck="false"')}
+      ${admField('an-p','Password (6+ characters)','','autocapitalize="none" spellcheck="false"')}
+      ${admField('an-c','Company','','list="adm-cos"')}
+      ${admField('an-e','Email (for updates)','','type="email"')}
+      ${team?`<div class="form-row"><label for="an-r">Access</label><select id="an-r">${admRoleOptions('coordinator').replace(/<option value="customer"[\s\S]*?<\/option>/,'')}</select></div>`:''}
+    </div>${admCompanies()}
+    <div class="adm-save"><span class="adm-err" id="an-err" role="alert"></span><button class="btn btn-blue" id="an-save" onclick="admCreateUser()">Create login</button></div></section>`;
+}
+async function admCreateUser(){
+  const v=id=>(document.getElementById(id)||{value:''}).value.trim(), err=document.getElementById('an-err');
+  const u=v('an-u'), p=document.getElementById('an-p').value, c=v('an-c'), e=v('an-e'), r=_adm.tab==='team'?v('an-r'):'customer';
+  err.textContent='';
+  if(u.length<2){ err.textContent='Enter a username.'; return; }
+  if(p.length<6){ err.textContent='Password must be at least 6 characters.'; return; }
+  if(e && !admValidEmail(e)){ err.textContent='Enter a valid email address.'; return; }
+  setBtnLoading('an-save',true,'Creating…');
+  try{
+    const id=await sbRpc('app_admin_create_user',{p_username:u,p_password:p,p_role:r,p_email:e||null,p_company:c||null});
+    _adm.adding=false; _adm.user=id; _adm.made={u,p};
+    await openAdminPanel(true);
+  }catch(x){ err.textContent=String(x.message||x); setBtnLoading('an-save',false,'Create login'); }
+}
+function admCopyMade(){
+  const m=_adm.made; if(!m) return;
+  copyToClipboard(`ULETrack: ${location.origin+location.pathname}\nUsername: ${m.u}\nPassword: ${m.p}`); toast('✓ Copied');
+}
+
+// ── Settings ──
+function admSettingsPage(){
+  const sec={ok:['ok','Secure sign-in is on.'],no_token:['bad','Security check failed: your sign-in is not reaching the database.'],not_installed:['warn','The database security update is not installed yet.'],
+    legacy:['warn','Sign out and back in to use secure sign-in.'],expired:['warn','Your session expired. Sign in again.'],error:['warn','The security check could not run. Try again.'],unknown:['warn','The security check is still running. Reopen this page in a few seconds.']}[_secStatus]||['warn','Unknown'];
+  const me=admUser(currentUser.id)||{}, live=_admInvites.filter(i=>!i.used_at), link=t=>`${location.origin+location.pathname}?invite=${t}`;
+  return `<div class="adm-head"><div><h2>Settings</h2></div></div>
+    ${_admCols.notify?`<section class="adm-card"><h3>Test email</h3><p class="adm-note">Sends a sample to check that emails are arriving.</p>
+      <div class="adm-line"><input type="email" id="test-mail-to" aria-label="Send test to" value="${esc(admEmail(me))}" placeholder="you@ulegroup.com"><button class="btn" onclick="sendTestEmail()">Send test</button></div></section>`:''}
+    ${PAGE_SIDE==='ule'?`<section class="adm-card"><h3>Invite links</h3><p class="adm-note">Lets someone set up their own customer login. Each link works once.</p>
+      ${live.map(i=>`<div class="adm-link"><code>${esc(link(i.token))}</code><button class="btn" onclick="copyInvite('${jsAttr(i.token)}')">Copy</button></div>`).join('')}
+      <button class="btn" onclick="generateInvite()">+ New invite link</button></section>`:''}
+    <section class="adm-card"><h3>Mark everything delivered</h3><p class="adm-note">Changes every release marked Released, on all jobs, to Delivered. Pending and Installed stay as they are.</p>
+      <button class="btn" id="bulk-deliver-btn" onclick="bulkMarkDelivered()">Mark all Released as Delivered</button></section>
+    <section class="adm-card"><h3>Security</h3><p class="adm-sec ${sec[0]}" id="sec-status">${sec[1]}</p></section>`;
 }
 
 async function generateInvite() {
@@ -5297,7 +5480,7 @@ async function generateInvite() {
     const url = `${window.location.origin+window.location.pathname}?invite=${token}`;
     copyToClipboard(url);
     toast('✓ Invite link copied to clipboard');
-    openAdminPanel();
+    openAdminPanel(true);
   } catch(e) { alert('Failed to generate invite: '+e); }
 }
 
@@ -5329,62 +5512,6 @@ function copyToClipboard(text) {
   }
 }
 
-async function changeUserRole(userId, role){
-  if(!can('manageUsers')) return;
-  if(!ROLES.includes(role)) return;
-  try{
-    await sbPatch('users', userId, {role});
-    toast('✓ Role updated');
-    openAdminPanel();
-  }catch(e){ alert('Failed to update role: '+e); }
-}
-
-async function adminAssign(userId, jobId){
-  if(!can('manageUsers')) return;
-  try{
-    await sbPost('job_assignments',{job_id:jobId,user_id:userId});
-    openAdminPanel();
-  }catch(e){ alert('Failed to assign job: '+e); }
-}
-
-async function adminUnassign(assignmentId){
-  if(!can('manageUsers')) return;
-  try{
-    await sbDelete('job_assignments',assignmentId);
-    openAdminPanel();
-  }catch(e){ alert('Failed to unassign job: '+e); }
-}
-
-async function setUserCompany(userId, username, current) {
-  if(!can('manageUsers')) return;
-  const company = prompt(`Company / organization for "${username}":`, current||'');
-  if(company === null) return; // cancelled
-  try {
-    await sbPatch('users', userId, {company: company.trim()||null});
-    toast(`✓ Company ${company.trim()?'saved':'cleared'} for ${username}`);
-    openAdminPanel();
-  } catch(e) {
-    if(String(e).indexOf('company')>-1 || String(e).indexOf('42703')>-1) alert('The users.company column does not exist yet — run migration_company.sql first.');
-    else alert('Failed to save company: ' + e);
-  }
-}
-
-async function setUserEmail(userId, username, current) {
-  if(!can('manageUsers')) return;
-  const email = prompt(`Email address for "${username}" (used for password-reset links):`, current||'');
-  if(email === null) return; // cancelled
-  const trimmed = email.trim();
-  if(trimmed && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmed)) { alert('Enter a valid email address.'); return; }
-  try {
-    await sbPatch('users', userId, {email: trimmed||null});
-    toast(`✓ Email ${trimmed?'saved':'cleared'} for ${username}`);
-    openAdminPanel();
-  } catch(e) {
-    if(String(e).indexOf('email')>-1 || String(e).indexOf('42703')>-1) alert('The users.email column does not exist yet — run the migration first.');
-    else alert('Failed to save email: ' + e);
-  }
-}
-
 async function resetUserPassword(userId, username) {
   if(!can('manageUsers')) return;
   const pw = prompt(`Set a new password for "${username}":\n\n(They will use this to sign in. Minimum 6 characters.)`);
@@ -5405,7 +5532,8 @@ async function deleteUser(userId, username) {
   try {
     await sbDelete('users', userId);
     toast(`${username} removed`);
-    openAdminPanel();
+    _adm.user=null;
+    openAdminPanel(true);
   } catch(e) { alert('Failed to remove user: '+e); }
 }
 
@@ -5512,7 +5640,8 @@ async function openEmailSettings(){
   document.getElementById('modal-body').innerHTML='<div class="empty-state"><span class="spinner"></span></div>';
   document.getElementById('overlay').classList.add('open');
   let me=null;
-  try{ me=(await sbGet('users',`id=eq.${currentUser.id}&select=email,notify_pref,notify_requests`))[0]; }catch(e){}
+  for(const c of [',email_vpes','']){ try{ me=(await sbGet('users',`id=eq.${currentUser.id}&select=email,notify_pref,notify_requests${c}`))[0]; break; }catch(e){} }
+  if(me) me.email=admEmail(me);
   if(!activeModal || activeModal.type!=='email-settings') return;
   const body=document.getElementById('modal-body');
   if(!me || !('notify_pref' in me)){
@@ -5539,10 +5668,6 @@ async function saveEmailSettings(){
     await sbRpc('app_set_my_notify',{p_pref:pref,p_requests:reqEl?reqEl.checked:null});
     closeModal(); toast('✓ Email settings saved');
   }catch(e){ alert('Could not save: '+(e.message||e)); setBtnLoading('np-save',false,'Save'); }
-}
-async function adminSetNotify(uid, body){
-  try{ await sbPatch('users',uid,body); toast('✓ Saved'); }
-  catch(e){ alert('Could not save: '+e); }
 }
 async function sendTestEmail(){
   const to=((document.getElementById('test-mail-to')||{}).value||'').trim();
