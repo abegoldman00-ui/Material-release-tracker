@@ -1296,12 +1296,32 @@ function jobPct(jobId){
 
 // Fetch total released qty per job (across all jobs) so the sidebar can show
 // each job's % complete without having to open it.
+let allReleaseRows=[];
+// Per-job stats from all releases (works without a job being open)
+function jobStats(jobId){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const rels=allReleaseRows.filter(r=>r.job_id===jobId);
+  const byItem={};
+  for(const r of rels){ (byItem[r.item_id]=byItem[r.item_id]||[]).push(r); }
+  const items=(jobItems[jobId]||[]).filter(i=>i.co_type!=='deduct');
+  let bq=0,rq=0,started=0,overdue=[],over=[];
+  for(const it of items){
+    const tq=parseInt(it.total_qty)||0, ir=byItem[it.item_name]||[];
+    const q=ir.reduce((s,r)=>s+(parseInt(r.qty)||0),0);
+    bq+=tq; rq+=q; if(q>0) started++;
+    if(q>tq) over.push(it.item_name);
+    if(ir.some(r=>r.need_by && new Date(r.need_by+'T00:00')<today && !['Delivered','Installed'].includes(r.status))) overdue.push(it.item_name);
+  }
+  bq-=(jobItems[jobId]||[]).filter(i=>i.co_type==='deduct').reduce((s,i)=>s+(parseInt(i.total_qty)||0),0);
+  return {count:items.length,bq,rq,started,overdue,over,pct:bq>0?Math.min(100,Math.round(rq/bq*100)):0};
+}
 async function loadJobReleaseTotals(){
   try{
-    const rows = await sbGet('releases','select=job_id,qty&limit=100000');
+    const rows = await sbGet('releases','select=job_id,item_id,qty,status,need_by&limit=100000');
     const map={};
     for(const r of rows){ if(r.job_id) map[r.job_id]=(map[r.job_id]||0)+(parseInt(r.qty)||0); }
     jobReleasedQty=map;
+    allReleaseRows=rows;
   }catch(e){ /* leave previous totals on failure */ }
 }
 
@@ -1547,7 +1567,7 @@ function _debounce(fn,ms){ let t; return ()=>{ clearTimeout(t); t=setTimeout(fn,
 const _selfWriteRecent=()=>Date.now()-_lastSelfWrite < 3000; // ignore Realtime echoes of our own writes (we already update locally)
 const _modalOpen=()=>{ const o=document.getElementById('overlay'); return o && o.classList.contains('open'); }; // don't re-render behind an open modal
 const rtJobs=_debounce(async()=>{ if(!currentUser||_selfWriteRecent()||_modalOpen())return; try{ await syncJobsList(); if(currentJobId){ const j=jobs.find(x=>x.id===currentJobId); if(j){ setJobHeader(j); refreshAll(); } } }catch(e){} },600);
-const rtReleases=_debounce(async()=>{ if(!currentUser||_selfWriteRecent()||_modalOpen())return; try{ await loadJobReleaseTotals(); renderSidebar(); if(currentJobId){ releases=await sbGet('releases',`job_id=eq.${encodeURIComponent(currentJobId)}&order=created_at.asc&limit=5000`); refreshAll(); loadActivity(); } }catch(e){} },600);
+const rtReleases=_debounce(async()=>{ if(!currentUser||_selfWriteRecent()||_modalOpen())return; try{ await loadJobReleaseTotals(); renderSidebar(); if(!currentJobId) renderHomeDashboard(); if(currentJobId){ releases=await sbGet('releases',`job_id=eq.${encodeURIComponent(currentJobId)}&order=created_at.asc&limit=5000`); refreshAll(); loadActivity(); } }catch(e){} },600);
 const rtActivity=_debounce(()=>{ loadActivity(); },350);
 const rtUser=_debounce(()=>{ syncCurrentUser(); },300);
 function startRealtime(){
@@ -1698,45 +1718,21 @@ function populateCatFilters(){
 
 // ─── Cross-job overview ───────────────────────────────────────────────────────
 function openOverview(){
-  const ov=document.getElementById('ov-overlay');
   const body=document.getElementById('ov-body');
-  const today=new Date(); today.setHours(0,0,0,0);
-  if(!jobs.length){ body.innerHTML='<p style="color:var(--text3);font-size:13px">No jobs found.</p>'; }
-  else {
-    const rows=jobs.map(job=>{
-      const items=(jobItems[job.id]||[]).filter(isReleasable);
-      const totalQty=bomTotal(items);
-      const relItems=items.filter(i=>itemStatus(i)!=='Pending');
-      const pct=totalQty>0?Math.round(items.reduce((s,i)=>s+itemRelQty(i.id),0)/totalQty*100):0;
-      // over-released items
-      const over=items.filter(i=>{ const rem=i.totalQty-itemRelQty(i.id); return rem<0; });
-      // items with need_by in the past that aren't yet Delivered/Installed
-      const overdueItems=items.filter(i=>{
-        if(!i.need_by)return false;
-        const nd=new Date(i.need_by); nd.setHours(0,0,0,0);
-        const st=itemStatus(i);
-        return nd<today && !['Delivered','Installed'].includes(st);
-      });
-      const dot=job.customer?`<span class="dot" style="background:${customerColor(job.customer)};display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;flex-shrink:0"></span>`:'';
-      const badges=[];
-      if(overdueItems.length) badges.push(`<span class="ov-badge overdue">⚠ ${overdueItems.length} overdue</span>`);
-      if(over.length) badges.push(`<span class="ov-badge warn">↑ ${over.length} over-released</span>`);
-      if(pct===100) badges.push(`<span class="ov-badge ok">✓ Complete</span>`);
-      return `<div class="ov-job-row" onclick="closeOverview();selectJob('${esc(job.id)}')">
-        <div class="ov-job-info">
-          <div class="ov-job-name">${esc(job.name)}</div>
-          ${job.customer?`<div class="ov-job-cust">${dot}${esc(job.customer)}</div>`:''}
-        </div>
-        <div class="ov-bar-wrap">
-          <div class="ov-bar"><div class="ov-bar-fill" style="width:${pct}%"></div></div>
-          <div class="ov-bar-pct">${pct}% · ${relItems.length}/${items.length} items</div>
-        </div>
-        <div class="ov-badges">${badges.join('')}</div>
-      </div>`;
-    }).join('<hr class="ov-sep">');
-    body.innerHTML=rows;
-  }
-  ov.classList.add('open');
+  body.innerHTML=!jobs.length?'<p style="color:var(--text3);font-size:13px">No jobs found.</p>':jobs.map(job=>{
+    const st=jobStats(job.id);
+    const dot=job.customer?`<span style="background:${customerColor(job.customer)};display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle"></span>`:'';
+    const badges=[];
+    if(st.overdue.length) badges.push(`<span class="ov-badge overdue">⚠ ${st.overdue.length} overdue</span>`);
+    if(st.over.length) badges.push(`<span class="ov-badge warn">↑ ${st.over.length} over-released</span>`);
+    if(st.pct===100) badges.push(`<span class="ov-badge ok">✓ Complete</span>`);
+    return `<div class="ov-job-row" onclick="closeOverview();selectJob('${esc(job.id)}')">
+      <div class="ov-job-info"><div class="ov-job-name">${esc(job.name)}</div>${job.customer?`<div class="ov-job-cust">${dot}${esc(job.customer)}</div>`:''}</div>
+      <div class="ov-bar-wrap"><div class="ov-bar"><div class="ov-bar-fill" style="width:${st.pct}%"></div></div>
+      <div class="ov-bar-pct">${st.pct}% · ${st.started}/${st.count} items</div></div>
+      <div class="ov-badges">${badges.join('')}</div></div>`;
+  }).join('<hr class="ov-sep">');
+  document.getElementById('ov-overlay').classList.add('open');
 }
 function closeOverview(e){
   if(e&&e.target!==document.getElementById('ov-overlay')&&!e.target.classList.contains('modal-close'))return;
@@ -1747,100 +1743,50 @@ function closeOverview(e){
 function renderHomeDashboard(){
   const el=document.getElementById('home-dash');
   if(!el) return;
-  if(isCustomer()){ el.innerHTML=''; return; } // customers always land in a job
-  const today=new Date(); today.setHours(0,0,0,0);
-
-  // Aggregate stats
-  let totalItems=0, totalReleased=0, totalBomQty=0, totalRelQty=0;
-  let allOverdue=[], allOver=[];
+  if(isCustomer()){ el.innerHTML=''; return; }
+  let totalItems=0,started=0,bq=0,rq=0,allOverdue=[],allOver=[];
+  const stats={};
   jobs.forEach(job=>{
-    const items=(jobItems[job.id]||[]).filter(isReleasable);
-    totalItems+=items.length;
-    totalReleased+=items.filter(i=>itemStatus(i)!=='Pending').length;
-    totalBomQty+=bomTotal(items);
-    totalRelQty+=items.reduce((s,i)=>s+itemRelQty(i.id),0);
-    items.forEach(i=>{
-      if(i.need_by){
-        const nd=new Date(i.need_by); nd.setHours(0,0,0,0);
-        if(nd<today && !['Delivered','Installed'].includes(itemStatus(i)))
-          allOverdue.push({job,item:i,nd});
-      }
-      if(itemRelQty(i.id)>i.totalQty) allOver.push({job,item:i});
-    });
+    const st=stats[job.id]=jobStats(job.id);
+    totalItems+=st.count; started+=st.started; bq+=st.bq; rq+=st.rq;
+    st.overdue.forEach(n=>allOverdue.push(`${n} (${job.name})`));
+    st.over.forEach(n=>allOver.push(`${n} (${job.name})`));
   });
-  const overallPct=totalBomQty>0?Math.round(totalRelQty/totalBomQty*100):0;
-
-  // Stats strip
-  const statsHtml=`
-    <div class="home-stat-strip">
-      <div class="home-stat"><div class="home-stat-label">Jobs</div><div class="home-stat-value">${jobs.length}</div></div>
-      <div class="home-stat"><div class="home-stat-label">Overall released</div><div class="home-stat-value">${overallPct}%</div><div class="home-stat-sub">${totalRelQty.toLocaleString()} of ${totalBomQty.toLocaleString()} units</div></div>
-      <div class="home-stat"><div class="home-stat-label">Items started</div><div class="home-stat-value">${totalReleased}<span style="font-size:16px;color:var(--text3)"> / ${totalItems}</span></div></div>
-      <div class="home-stat"><div class="home-stat-label">Overdue items</div><div class="home-stat-value" style="${allOverdue.length?'color:#dc2626':''}"">${allOverdue.length}</div>${allOverdue.length?'<div class="home-stat-sub" style="color:#dc2626">Need attention</div>':''}</div>
-    </div>`;
-
-  // Alert rows (collapsed to top 5 each)
-  let alertsHtml='';
-  if(allOverdue.length){
-    const preview=allOverdue.slice(0,3).map(({job,item})=>`${item.item_name} (${job.name})`).join(', ');
-    const more=allOverdue.length>3?` +${allOverdue.length-3} more`:'';
-    alertsHtml+=`<div class="home-alert overdue" onclick="openOverview()">
-      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      <span><strong>${allOverdue.length} overdue item${allOverdue.length!==1?'s':''}</strong> — ${preview}${more}</span>
-    </div>`;
-  }
-  if(allOver.length){
-    const preview=allOver.slice(0,3).map(({job,item})=>`${item.item_name} (${job.name})`).join(', ');
-    const more=allOver.length>3?` +${allOver.length-3} more`:'';
-    alertsHtml+=`<div class="home-alert warn" onclick="openOverview()">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span><strong>${allOver.length} over-released item${allOver.length!==1?'s':''}</strong> — ${preview}${more}</span>
-    </div>`;
-  }
-
-  // Job cards
-  const cardsHtml=jobs.map(job=>{
-    const items=(jobItems[job.id]||[]).filter(isReleasable);
-    const bq=bomTotal(items);
-    const rq=items.reduce((s,i)=>s+itemRelQty(i.id),0);
-    const pct=bq>0?Math.round(rq/bq*100):0;
-    const relCount=items.filter(i=>itemStatus(i)!=='Pending').length;
-    const overdue=items.filter(i=>{
-      if(!i.need_by)return false;
-      const nd=new Date(i.need_by); nd.setHours(0,0,0,0);
-      return nd<today && !['Delivered','Installed'].includes(itemStatus(i));
-    }).length;
-    const over=items.filter(i=>itemRelQty(i.id)>i.totalQty).length;
-    const dot=job.customer?`<span style="width:9px;height:9px;border-radius:50%;background:${customerColor(job.customer)};display:inline-block;flex-shrink:0"></span>`:'';
+  const pct=bq>0?Math.min(100,Math.round(rq/bq*100)):0;
+  const red=allOverdue.length?'color:#dc2626':'';
+  const alert=(cls,list,label,icon)=>!list.length?'':`<div class="home-alert ${cls}" onclick="openOverview()">${icon}
+    <span><strong>${list.length} ${label}${list.length!==1?'s':''}</strong> — ${esc(list.slice(0,3).join(', '))}${list.length>3?` +${list.length-3} more`:''}</span></div>`;
+  const alerts=alert('overdue',allOverdue,'overdue item','<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>')
+    +alert('warn',allOver,'over-released item','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>');
+  const cards=jobs.map(job=>{
+    const st=stats[job.id];
+    const dot=job.customer?`<span style="width:9px;height:9px;border-radius:50%;background:${customerColor(job.customer)};display:inline-block"></span>`:'';
     const badges=[];
-    if(overdue) badges.push(`<span class="hjc-badge overdue">⚠ ${overdue} overdue</span>`);
-    if(over) badges.push(`<span class="hjc-badge warn">↑ ${over} over</span>`);
-    if(pct===100&&items.length) badges.push(`<span class="hjc-badge done">✓ Complete</span>`);
+    if(st.overdue.length) badges.push(`<span class="hjc-badge overdue">⚠ ${st.overdue.length} overdue</span>`);
+    if(st.over.length) badges.push(`<span class="hjc-badge warn">↑ ${st.over.length} over</span>`);
+    if(st.pct===100&&st.count) badges.push(`<span class="hjc-badge done">✓ Complete</span>`);
     return `<div class="home-job-card" onclick="selectJobFromHome('${esc(job.id)}')">
-      <div class="hjc-top">
-        <div><div class="hjc-name">${esc(job.name)}</div>${job.customer?`<div class="hjc-cust">${dot}<span>${esc(job.customer)}</span></div>`:''}</div>
-        <div class="hjc-pct">${pct}%</div>
-      </div>
-      <div class="hjc-bar"><div class="hjc-bar-fill" style="width:${pct}%"></div></div>
-      <div class="hjc-sub">${relCount} of ${items.length} items started · ${rq.toLocaleString()} units released</div>
-      ${badges.length?`<div class="hjc-badges">${badges.join('')}</div>`:''}
-    </div>`;
+      <div class="hjc-top"><div style="min-width:0"><div class="hjc-name">${esc(job.name)}</div>${job.customer?`<div class="hjc-cust">${dot}<span>${esc(job.customer)}</span></div>`:''}</div>
+      <div class="hjc-pct">${st.pct}%</div></div>
+      <div class="hjc-bar"><div class="hjc-bar-fill" style="width:${st.pct}%"></div></div>
+      <div class="hjc-sub">${st.started} of ${st.count} items started · ${st.rq.toLocaleString()} of ${st.bq.toLocaleString()} units released</div>
+      ${badges.length?`<div class="hjc-badges">${badges.join('')}</div>`:''}</div>`;
   }).join('');
-
-  const canCreate=can('createJob');
   el.innerHTML=`
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;gap:12px">
-      <div>
-        <div style="font-size:22px;font-weight:800;letter-spacing:-.02em">Dashboard</div>
-        <div style="font-size:13px;color:var(--text3);margin-top:2px">All jobs at a glance</div>
-      </div>
-      ${canCreate?`<button class="btn btn-blue" onclick="openNewJobModal()">+ New job</button>`:''}
+      <div><div style="font-size:22px;font-weight:800;letter-spacing:-.02em">Dashboard</div>
+      <div style="font-size:13px;color:var(--text3);margin-top:2px">All jobs at a glance</div></div>
+      ${can('createJob')?`<button class="btn btn-blue" onclick="openNewJobModal()">+ New job</button>`:''}
     </div>
-    ${statsHtml}
-    ${alertsHtml?`<div class="home-alerts">${alertsHtml}</div>`:''}
+    <div class="home-stat-strip">
+      <div class="home-stat"><div class="home-stat-label">Jobs</div><div class="home-stat-value">${jobs.length}</div></div>
+      <div class="home-stat"><div class="home-stat-label">Overall released</div><div class="home-stat-value">${pct}%</div><div class="home-stat-sub">${rq.toLocaleString()} of ${bq.toLocaleString()} units</div></div>
+      <div class="home-stat"><div class="home-stat-label">Items started</div><div class="home-stat-value">${started}<span style="font-size:16px;color:var(--text3)"> / ${totalItems}</span></div></div>
+      <div class="home-stat"><div class="home-stat-label">Overdue items</div><div class="home-stat-value" style="${red}">${allOverdue.length}</div>${allOverdue.length?'<div class="home-stat-sub" style="color:#dc2626">Need attention</div>':''}</div>
+    </div>
+    ${alerts?`<div class="home-alerts">${alerts}</div>`:''}
     <div class="section-title" style="margin-bottom:.9rem">Jobs (${jobs.length})</div>
-    ${jobs.length?`<div class="home-jobs-grid">${cardsHtml}</div>`:`<div style="font-size:13px;color:var(--text3)">No jobs yet. Create one to get started.</div>`}
-  `;
+    ${jobs.length?`<div class="home-jobs-grid">${cards}</div>`:`<div style="font-size:13px;color:var(--text3)">No jobs yet. Create one to get started.</div>`}`;
 }
 
 async function selectJobFromHome(jobId){
@@ -1878,6 +1824,7 @@ function goHome(){
   document.getElementById('main-nav').style.display='none';
   setJobHeader(null);
   renderHomeDashboard();
+  loadJobReleaseTotals().then(()=>{ if(!currentJobId) renderHomeDashboard(); });
   // deactivate all nav buttons
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
 }
