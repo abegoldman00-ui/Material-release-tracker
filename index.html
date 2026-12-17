@@ -616,6 +616,28 @@ th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:v
 .overlay{background:rgba(15,34,64,.45)}
 .toast{background:var(--navy);border-radius:12px;box-shadow:0 10px 30px -10px rgba(15,34,64,.5)}
 
+/* ── Cross-job overview panel ── */
+.ov-overlay{position:fixed;inset:0;z-index:900;background:rgba(15,34,64,.55);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:1.5rem;overflow-y:auto}
+.ov-overlay.open{display:flex}
+.ov-panel{width:100%;max-width:900px;background:var(--surface);border-radius:20px;box-shadow:0 24px 60px -12px rgba(14,26,46,.55);padding:1.75rem 2rem 2rem}
+.ov-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.ov-title{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.ov-job-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:.85rem 1rem;border-radius:12px;cursor:pointer;transition:background .12s}
+.ov-job-row:hover{background:var(--surface2)}
+.ov-job-info{min-width:0}
+.ov-job-name{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-job-cust{font-size:12px;color:var(--text3);margin-top:1px}
+.ov-bar-wrap{width:140px}
+.ov-bar{height:7px;background:var(--border2);border-radius:4px;overflow:hidden}
+.ov-bar-fill{height:100%;background:var(--blue);border-radius:4px;transition:width .3s}
+.ov-bar-pct{font-size:12px;color:var(--text3);text-align:right;margin-top:3px;font-variant-numeric:tabular-nums}
+.ov-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ov-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.ov-badge.overdue{background:rgba(220,38,38,.13);color:#dc2626}
+.ov-badge.warn{background:rgba(234,170,0,.14);color:#a07000}
+.ov-badge.ok{background:rgba(34,197,94,.12);color:#15803d}
+.ov-sep{border:none;border-top:1px solid var(--border);margin:.4rem 0}
+
 /* ── Customer hero ── */
 .cust-portal-hero{background:var(--navy);border-radius:20px;padding:2rem 2.1rem}
 .cust-portal-hero::before{content:'';position:absolute;right:-60px;top:-80px;width:340px;height:340px;border-radius:50%;
@@ -932,6 +954,7 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
     <div style="padding:1rem 1.1rem;font-size:12px;color:rgba(255,255,255,.3)"><span class="spinner" style="border-top-color:rgba(255,255,255,.4);border-color:rgba(255,255,255,.15)"></span></div>
   </div>
   <div class="sidebar-footer">
+    <button class="sidebar-btn internal-col" onclick="openOverview()"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> All jobs overview</button>
     <button class="sidebar-btn primary" id="new-job-btn" onclick="openNewJobModal()"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> New job</button>
     <button class="sidebar-btn" id="bulk-release-btn" onclick="openBulkRelease()" disabled><svg class="ic" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg> Bulk release</button>
     <button class="sidebar-btn primary" id="request-btn" onclick="openRequestModal()" style="display:none" disabled><svg class="ic" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg> Request a release</button>
@@ -1075,6 +1098,16 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
       <button class="modal-close" onclick="closeModal()">&#x2715;</button>
     </div>
     <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="ov-overlay" id="ov-overlay" onclick="closeOverview(event)">
+  <div class="ov-panel" id="ov-panel">
+    <div class="ov-header">
+      <div class="ov-title">All jobs overview</div>
+      <button class="modal-close" onclick="closeOverview()">&#x2715;</button>
+    </div>
+    <div id="ov-body"></div>
   </div>
 </div>
 
@@ -1631,6 +1664,67 @@ function populateCatFilters(){
       (cos.length?'<option value="__co__">All change orders</option>':'')+
       cos.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
   }
+}
+
+// ─── Cross-job overview ───────────────────────────────────────────────────────
+function openOverview(){
+  const ov=document.getElementById('ov-overlay');
+  const body=document.getElementById('ov-body');
+  const today=new Date(); today.setHours(0,0,0,0);
+  if(!jobs.length){ body.innerHTML='<p style="color:var(--text3);font-size:13px">No jobs found.</p>'; }
+  else {
+    const rows=jobs.map(job=>{
+      const items=(jobItems[job.id]||[]).filter(isReleasable);
+      const totalQty=bomTotal(items);
+      const relItems=items.filter(i=>itemStatus(i)!=='Pending');
+      const pct=totalQty>0?Math.round(items.reduce((s,i)=>s+itemRelQty(i.id),0)/totalQty*100):0;
+      // over-released items
+      const over=items.filter(i=>{ const rem=i.totalQty-itemRelQty(i.id); return rem<0; });
+      // items with need_by in the past that aren't yet Delivered/Installed
+      const overdueItems=items.filter(i=>{
+        if(!i.need_by)return false;
+        const nd=new Date(i.need_by); nd.setHours(0,0,0,0);
+        const st=itemStatus(i);
+        return nd<today && !['Delivered','Installed'].includes(st);
+      });
+      const dot=job.customer?`<span class="dot" style="background:${customerColor(job.customer)};display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;flex-shrink:0"></span>`:'';
+      const badges=[];
+      if(overdueItems.length) badges.push(`<span class="ov-badge overdue">⚠ ${overdueItems.length} overdue</span>`);
+      if(over.length) badges.push(`<span class="ov-badge warn">↑ ${over.length} over-released</span>`);
+      if(pct===100) badges.push(`<span class="ov-badge ok">✓ Complete</span>`);
+      return `<div class="ov-job-row" onclick="closeOverview();selectJob('${esc(job.id)}')">
+        <div class="ov-job-info">
+          <div class="ov-job-name">${esc(job.name)}</div>
+          ${job.customer?`<div class="ov-job-cust">${dot}${esc(job.customer)}</div>`:''}
+        </div>
+        <div class="ov-bar-wrap">
+          <div class="ov-bar"><div class="ov-bar-fill" style="width:${pct}%"></div></div>
+          <div class="ov-bar-pct">${pct}% · ${relItems.length}/${items.length} items</div>
+        </div>
+        <div class="ov-badges">${badges.join('')}</div>
+      </div>`;
+    }).join('<hr class="ov-sep">');
+    body.innerHTML=rows;
+  }
+  ov.classList.add('open');
+}
+function closeOverview(e){
+  if(e&&e.target!==document.getElementById('ov-overlay')&&!e.target.classList.contains('modal-close'))return;
+  document.getElementById('ov-overlay').classList.remove('open');
+}
+
+// ─── Customer portal link ─────────────────────────────────────────────────────
+function copyPortalLink(jobId){
+  // Use a stable token derived from the job id so it's reproducible across sessions
+  const token=btoa(jobId).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+  const url=`${location.origin}${location.pathname}?portal=${encodeURIComponent(token)}`;
+  navigator.clipboard.writeText(url).then(()=>toast('🔗 Portal link copied!')).catch(()=>{
+    prompt('Copy this link:',url);
+  });
+}
+// Decode portal token back to job id
+function decodePortalToken(token){
+  try{ return atob(token.replace(/-/g,'+').replace(/_/g,'/')); }catch(e){ return null; }
 }
 
 // ─── Tabs ────────────────────────────────────────────────────────────────────
@@ -2282,6 +2376,14 @@ async function saveNewRelease(itemId,category){
   if(!can('release')){ toast('You do not have permission to release material.'); return; }
   const qty=parseInt(document.getElementById('f-qty').value);
   if(!qty||qty<=0){alert('Enter a valid quantity.');return;}
+  const item=currentItems().find(i=>i.id===itemId);
+  if(item && isReleasable(item)){
+    const remaining=item.totalQty - itemRelQty(item.id);
+    if(qty>remaining && remaining>=0){
+      const ok=confirm(`⚠️ Over-release warning\n\nYou're releasing ${qty.toLocaleString()} but only ${remaining.toLocaleString()} units remain on the BOM for "${itemId}".\n\nContinue anyway?`);
+      if(!ok) return;
+    }
+  }
   setBtnLoading('save-btn',true,'Saving...');
   try{
     const release_name=(document.getElementById('f-name').value||'').trim()||null;
@@ -2824,8 +2926,9 @@ function openManageJob(jobId){
           </div>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:12px;margin-top:.2rem">
+      <div style="display:flex;align-items:center;gap:12px;margin-top:.2rem;flex-wrap:wrap">
         <button class="btn btn-blue" id="mj-save-info-btn" style="height:28px;font-size:12px" onclick="saveJobInfo('${esc(jobId)}')">Save job info</button>
+        <button class="btn" style="height:28px;font-size:12px" onclick="copyPortalLink('${esc(jobId)}')">🔗 Copy customer portal link</button>
         <span style="font-size:12px;color:var(--text3)">${items.length} line items · ${releases.filter(r=>r.job_id===jobId).length} releases logged</span>
       </div>
     </div>
@@ -3237,6 +3340,12 @@ async function submitBulkRelease(){
   if(!bulkItems.length){ alert('Add at least one item.'); return; }
   const bad = bulkItems.find(i=>!i.qty||i.qty<=0);
   if(bad){ alert(`Enter a valid quantity for "${bad.itemDesc}".`); return; }
+  const overReleased = bulkItems.filter(i=>{ const rem=i.totalQty-i.releasedQty; return rem>=0 && i.qty>rem; });
+  if(overReleased.length){
+    const names=overReleased.map(i=>`• ${i.itemDesc}: releasing ${i.qty.toLocaleString()}, only ${Math.max(0,i.totalQty-i.releasedQty).toLocaleString()} remain`).join('\n');
+    const ok=confirm(`⚠️ Over-release warning\n\nThe following items exceed their remaining BOM quantity:\n\n${names}\n\nContinue anyway?`);
+    if(!ok) return;
+  }
   const date = document.getElementById('br-date').value||null;
   const needby = document.getElementById('br-needby').value||null;
   const supplier = document.getElementById('br-supplier').value||null;
@@ -5135,6 +5244,24 @@ async function deleteUser(userId, username) {
 
 // ─── Boot: check session / invite token ──────────────────────────────────────
 function bootAuth() {
+  // Check for customer portal token in URL
+  const portalTok = new URLSearchParams(window.location.search).get('portal');
+  if(portalTok) {
+    window.history.replaceState({}, '', window.location.pathname);
+    const jobId = decodePortalToken(portalTok);
+    if(jobId) {
+      // Log in as anonymous customer viewer
+      currentUser = {id:'portal', username:'Customer', role:'customer'};
+      document.body.setAttribute('data-app-role','customer');
+      showApp();
+      loadAll().then(()=>{
+        const job=jobs.find(j=>j.id===jobId);
+        if(job) selectJob(jobId);
+        else toast('Job not found or access restricted.');
+      });
+      return;
+    }
+  }
   // Check for a password-reset token in URL
   const resetTok = new URLSearchParams(window.location.search).get('reset');
   if(resetTok) {
