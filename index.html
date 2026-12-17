@@ -880,6 +880,39 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
 #my-requests .section-title::before{display:none}
 #my-requests .section-title>span:first-child::before{content:'';display:inline-block;width:12px;height:12px;background:var(--ule-blue);margin-right:10px;vertical-align:-1px}
 @media(max-width:767px){ .metric-label{font-size:10.5px;letter-spacing:.02em} #my-requests .section-title{flex-wrap:wrap} }
+/* Customer home page */
+.ch-hero{margin-bottom:2rem}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:2.2rem}
+.ch-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;transition:border-color .15s}
+.ch-card:hover{border-color:var(--blue)}
+.ch-main{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;flex:1;padding:1.2rem 1.3rem 1.1rem;color:var(--text)}
+.ch-main:focus-visible,.ch-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:var(--radius)}
+.ch-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ch-top .ic{width:18px;height:18px;stroke:var(--blue);flex-shrink:0;margin-top:2px}
+.ch-name{font-size:17px;font-weight:800;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.ch-pct{margin-top:auto;padding-top:14px;font-size:13.5px;color:var(--text2)}
+.ch-pct b{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin-right:2px}
+.ch-card .meter{display:block;height:10px;margin:8px 0}
+.ch-units{font-size:13px;color:var(--text2)}
+.ch-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text2)}
+.ch-facts b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ch-card .ch-req{border:none;border-top:1px solid var(--border);border-radius:0;height:44px;justify-content:center;color:var(--blue);font-weight:700;background:var(--surface2)}
+.ch-card .ch-req:hover{background:var(--blue-bg)}
+.ch-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.ch-cols.one{grid-template-columns:1fr}
+.ch-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.ch-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:.8rem 1.1rem;border-bottom:1px solid var(--border);color:var(--text)}
+.ch-row:last-child{border-bottom:none}
+.ch-row:hover{background:var(--surface2)}
+.ch-row-t{min-width:0}
+.ch-row-t b{display:block;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.ch-row-t small{display:block;font-size:12.5px;color:var(--text2);margin-top:2px;line-height:1.4}
+@media(max-width:900px){.ch-cols{grid-template-columns:1fr}}
+@media(max-width:767px){
+  [data-app-role="customer"] .home-dash{padding:1rem .9rem 2.5rem}
+  .ch-hero{margin-bottom:1.5rem}
+  .ch-grid{grid-template-columns:1fr;gap:14px;margin-bottom:1.8rem}
+}
 /* ULE | VPES switch (only for logins that can use both sides) */
 .side-switch{display:inline-flex;border:2px solid var(--blue);border-radius:6px;overflow:hidden;flex-shrink:0}
 .side-switch button{height:30px;padding:0 12px;border:none;background:var(--surface);color:var(--blue);font-size:13px;font-weight:800;cursor:pointer}
@@ -1333,7 +1366,7 @@ function jobStats(jobId){
 }
 async function loadJobReleaseTotals(){
   try{
-    const rows = await sbGet('releases','select=job_id,item_id,qty,status,need_by&limit=100000');
+    const rows = await sbGet('releases',`select=job_id,item_id,qty,status,need_by${isCustomer()?',release_date,release_name,created_at':''}&limit=100000`);
     const map={};
     for(const r of rows){ if(r.job_id) map[r.job_id]=(map[r.job_id]||0)+(parseInt(r.qty)||0); }
     jobReleasedQty=map;
@@ -1439,7 +1472,7 @@ async function loadAll(){
     // Auto-select only via deep-link; otherwise show home dashboard
     const _dl = takeDeepLink();
     if(_dl.job && jobs.some(j=>j.id===_dl.job)) await selectJob(_dl.job);
-    else renderHomeDashboard();
+    else { setJobHeader(null); renderHomeDashboard(); }
     if(_dl.settings==='email') setTimeout(openEmailSettings, 300);
     else if(_dl.requests && !isCustomer()) setTimeout(openRequestsInbox, 300);
 
@@ -1507,7 +1540,7 @@ async function syncJobsList(){
 
 // Set the header job name + colored customer dot (used on select, save, and poll)
 function setJobHeader(job){
-  document.getElementById('header-job-name').textContent = job ? job.name : 'Select a job';
+  document.getElementById('header-job-name').textContent = job ? job.name : (isCustomer()?'Home':'Select a job');
   const hc=document.getElementById('header-customer'); if(!hc) return;
   if(job && job.customer && job.customer.trim()){
     const col=customerColor(job.customer.trim());
@@ -1563,7 +1596,7 @@ async function pollTick(){
             setJobHeader(null);
             renderHomeDashboard();
           }
-        }
+        }else if(isCustomer()) renderHomeDashboard();
         setSyncStatus('ok','Live');
       }
     }catch(e){setSyncStatus('err','Sync error');}
@@ -1759,7 +1792,7 @@ function closeOverview(e){
 function renderHomeDashboard(){
   const el=document.getElementById('home-dash');
   if(!el) return;
-  if(isCustomer()){ el.innerHTML=''; return; }
+  if(isCustomer()){ renderCustomerHome(el); return; }
   let totalItems=0,started=0,bq=0,rq=0,allOverdue=[],allOver=[];
   const stats={};
   jobs.forEach(job=>{
@@ -1805,6 +1838,86 @@ function renderHomeDashboard(){
     ${jobs.length?`<div class="home-jobs-grid">${cards}</div>`:`<div style="font-size:13px;color:var(--text3)">No jobs yet. Create one to get started.</div>`}`;
 }
 
+// Customer home: every job they're on, what moved lately, and open requests
+let _custHomeHtml='';
+function renderCustomerHome(el){
+  if(_myRep===undefined) loadMyRep().then(()=>{ if(!currentJobId && isCustomer()) renderHomeDashboard(); });
+  const nameOf=id=>{ const j=jobs.find(x=>x.id===id); return j?j.name:''; };
+  const open=groupRequests(_myReqs).filter(g=>g.status==='open' && nameOf(g.job_id));
+  const when=r=>String(r.release_date||r.created_at||'');
+  const list=jobs.map(job=>{
+    const st=jobStats(job.id), rels=allReleaseRows.filter(r=>r.job_id===job.id);
+    const units=set=>rels.filter(r=>set.includes(r.status)).reduce((n,r)=>n+(parseInt(r.qty)||0),0);
+    return {job,st,out:Math.max(0,st.rq-units(['Delivered','Installed'])),deliv:units(['Delivered','Installed']),
+      last:rels.map(when).sort().pop()||'', reqs:open.filter(g=>g.job_id===job.id).length};
+  });
+  // unfinished jobs first, then the ones that moved most recently
+  list.sort((a,b)=>(a.st.pct===100)-(b.st.pct===100) || b.last.localeCompare(a.last) || a.job.name.localeCompare(b.job.name));
+  const arrow='<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const cards=list.map(({job,st,out,deliv,last,reqs})=>`
+    <article class="ch-card">
+      <button class="ch-main" onclick="selectJobFromHome('${jsAttr(job.id)}')" aria-label="Open ${esc(job.name)}">
+        <span class="ch-top"><span class="ch-name">${esc(job.name)}</span>${arrow}</span>
+        <span class="ch-pct"><b>${st.pct}%</b> released</span>
+        <span class="meter"><span style="width:${st.pct}%"></span></span>
+        <span class="ch-units">${st.count?`${st.rq.toLocaleString()} of ${st.bq.toLocaleString()} units`:'Material list coming soon'}${last?` · last release ${fmtShortDate(last)}`:''}</span>
+        <span class="ch-facts">
+          <span><b>${deliv.toLocaleString()}</b>Delivered</span>
+          <span><b>${out.toLocaleString()}</b>Awaiting delivery</span>
+          <span><b>${reqs}</b>Open request${reqs===1?'':'s'}</span>
+        </span>
+      </button>
+      ${_reqAvail && st.count && st.pct<100?`<button class="btn ch-req" onclick="requestFromHome('${jsAttr(job.id)}')">+ Request a release</button>`:''}
+    </article>`).join('');
+
+  // releases logged together (same job, name, day and status) show as one line
+  const m=new Map();
+  for(const r of allReleaseRows){
+    if(!nameOf(r.job_id) || r.status==='Pending') continue;
+    const day=when(r).slice(0,10), k=[r.job_id,r.release_name||'',day,r.status].join('|');
+    const g=m.get(k)||{job_id:r.job_id,name:r.release_name,day,status:r.status||'Released',items:new Set(),qty:0};
+    g.items.add(r.item_id); g.qty+=parseInt(r.qty)||0; m.set(k,g);
+  }
+  const recent=[...m.values()].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,6);
+  const row=(id,title,sub,pill)=>`<button class="ch-row" onclick="selectJobFromHome('${jsAttr(id)}')"><span class="ch-row-t"><b>${title}</b><small>${sub}</small></span>${pill}</button>`;
+  const recentHtml=recent.map(g=>{
+    const what=g.items.size===1?esc([...g.items][0]):`${g.items.size} items`;
+    return row(g.job_id, g.name?esc(g.name):what, `${esc(nameOf(g.job_id))} · ${g.name?what+' · ':''}${g.qty.toLocaleString()} units · ${fmtShortDate(g.day)}`, badge(g.status));
+  }).join('');
+  const reqHtml=open.slice(0,5).map(g=>row(g.job_id, g.release_name?esc(g.release_name):`${g.lines.length} item${g.lines.length===1?'':'s'} requested`,
+    `${esc(nameOf(g.job_id))} · sent ${esc(timeAgo(g.created_at))}${g.needed_by?' · needed by '+fmtShortDate(g.needed_by):''}`, reqPill(g.status))).join('');
+
+  const active=list.filter(x=>x.st.pct<100).length, canReq=_reqAvail && list.some(x=>x.st.count && x.st.pct<100);
+  const html=`
+    <div class="cust-portal-hero ch-hero">
+      <div class="hero-left">
+        <div class="hero-job">${_myCompany?esc(_myCompany):'Welcome back'}</div>
+        <div class="hero-cust">${!jobs.length?'Your jobs will show here.':active?`${active} active job${active===1?'':'s'}${open.length?` · ${open.length} open request${open.length===1?'':'s'}`:''}`:'All jobs fully released'}</div>
+      </div>
+      ${(_myRep||canReq)?`<div class="hero-foot">${repHeroHtml(_myRep)||'<div></div>'}
+        ${canReq?`<button class="hero-req-btn" onclick="requestFromHome()"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Request a release</button>`:''}</div>`:''}
+    </div>
+    <div class="section-title">Your jobs</div>
+    ${jobs.length?`<div class="ch-grid">${cards}</div>`:`<div class="rq-empty-card">No jobs are set up on your login yet. Your ULE Group rep can add them.</div>`}
+    ${(recentHtml||reqHtml)?`<div class="ch-cols${recentHtml&&reqHtml?'':' one'}">
+      ${reqHtml?`<section><div class="section-title">Open requests</div><div class="ch-list">${reqHtml}</div></section>`:''}
+      ${recentHtml?`<section><div class="section-title">Latest releases</div><div class="ch-list">${recentHtml}</div></section>`:''}
+    </div>`:''}`;
+  if(html===_custHomeHtml && el.firstElementChild) return;   // nothing changed: don't disturb the page on every sync
+  _custHomeHtml=html; el.innerHTML=html;
+}
+// Request from the home page: straight to the form for one job, otherwise pick the job first
+async function requestFromHome(jobId){
+  const ready=jobs.filter(j=>{ const st=jobStats(j.id); return st.count && st.pct<100; });
+  if(!jobId && ready.length===1) jobId=ready[0].id;
+  if(jobId){ closeModal(); await selectJob(jobId); openRequestModal(); return; }
+  activeModal={type:'pick-job'};
+  document.getElementById('modal-title').textContent='Which job is it for?';
+  document.getElementById('modal-body').innerHTML=`<div class="ch-list">${ready.map(j=>`<button class="ch-row" onclick="requestFromHome('${jsAttr(j.id)}')"><span class="ch-row-t"><b>${esc(j.name)}</b></span></button>`).join('')}</div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">Cancel</button></div>`;
+  document.getElementById('overlay').classList.add('open');
+}
+
 async function selectJobFromHome(jobId){
   await selectJob(jobId);
   showTab('dashboard');
@@ -1839,8 +1952,12 @@ function goHome(){
   document.getElementById('job-tabs').style.display='none';
   document.getElementById('main-nav').style.display='none';
   setJobHeader(null);
+  renderSidebar();   // clear the highlighted job
+  ['export-btn','export-pdf-btn','bulk-release-btn'].forEach(id=>{ document.getElementById(id).disabled=true; });   // they need an open job
+  applyRequestUi();
   renderHomeDashboard();
   loadJobReleaseTotals().then(()=>{ if(!currentJobId) renderHomeDashboard(); });
+  if(isCustomer()) loadRequests();
   // deactivate all nav buttons
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
 }
@@ -4472,9 +4589,10 @@ function repFrom(u){
   const r={name:(u.rep_name||'').trim(), phone:(u.rep_phone||'').trim(), email:(u.rep_email||'').trim()};
   return (r.name||r.phone||r.email) ? r : null;
 }
+let _myCompany='';
 async function loadMyRep(){
   if(!currentUser || !isCustomer()){ _myRep=null; return null; }
-  try{ const rows=await sbGet('users',`id=eq.${currentUser.id}&select=rep_name,rep_phone,rep_email`); _myRep=repFrom(rows[0]); }
+  try{ const rows=await sbGet('users',`id=eq.${currentUser.id}&select=company,rep_name,rep_phone,rep_email`); _myRep=repFrom(rows[0]); _myCompany=((rows[0]||{}).company||'').trim(); }
   catch(e){ _myRep=null; }   // columns not installed yet
   return _myRep;
 }
@@ -4544,7 +4662,7 @@ async function loadRequests(){
   if(!_reqAvail) return;
   try{
     if(isCustomer()){
-      _myReqs = currentJobId ? await sbGet('release_requests',`job_id=eq.${encodeURIComponent(currentJobId)}&order=created_at.desc&limit=300`) : [];
+      _myReqs = await sbGet('release_requests',`${currentJobId?`job_id=eq.${encodeURIComponent(currentJobId)}&`:''}order=created_at.desc&limit=300`);
     }else{
       const rows=await sbGet('release_requests','status=eq.open&order=created_at.asc&limit=1000');
       const vis=new Set(jobs.map(j=>j.id));
@@ -4552,7 +4670,7 @@ async function loadRequests(){
     }
   }catch(e){ /* keep last good list */ }
   updateReqBadge();
-  if(isCustomer()) renderMyRequests();
+  if(isCustomer()){ renderMyRequests(); if(!currentJobId && !_modalOpen()) renderHomeDashboard(); }
 }
 function groupRequests(list){
   const m=new Map();
@@ -4865,7 +4983,8 @@ function startSession(s, legacy){
 function clearSession(){
   showSideSwitch(false);
   currentUser = null; _sessTok = null;
-  _myRep=undefined; _repCache={}; _reqAvail=null; _openReqs=[]; _myReqs=[]; _fulfillGroup=null;
+  _myRep=undefined; _myCompany=''; _custHomeHtml=''; _repCache={}; _reqAvail=null;
+  const _hd=document.getElementById('home-dash'); if(_hd) _hd.innerHTML='';   // don't leave one login's jobs behind for the next _openReqs=[]; _myReqs=[]; _fulfillGroup=null;
   const _rb=document.getElementById('request-btn'); if(_rb) _rb.style.display='none';
   const _ib=document.getElementById('req-inbox-btn'); if(_ib) _ib.style.display='none';
   try { localStorage.removeItem('ule-session'); } catch(e){}
