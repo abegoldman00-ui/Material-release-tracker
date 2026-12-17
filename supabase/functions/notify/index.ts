@@ -31,6 +31,8 @@ const BRANDS = {
 type Brand = typeof BRANDS.ule;
 const brandOf = (x?: { side?: string } | null): Brand => (x?.side === "vpes" ? BRANDS.vpes : BRANDS.ule);
 const onSide = (u: { side?: string }, side: string) => (u.side ?? "ule") === side || u.side === "both";
+// A login that uses both sides can have a separate address for VPES (security/stage7)
+const mailFor = (u: { email?: string; email_vpes?: string }, side: string) => (side === "vpes" && validEmail(u.email_vpes) ? u.email_vpes : u.email);
 const NOW = () => { const v = Deno.env.get("NOTIFY_NOW"); return v ? new Date(v) : new Date(); };
 
 // ── Database (service role: bypasses row security; this code runs server-side only) ──
@@ -47,7 +49,7 @@ const inList = (xs: (string | number)[]) => `(${xs.map((x) => `"${String(x).repl
 const enc = encodeURIComponent;
 
 // ── Helpers ──
-type U = { id: string; username: string; role: string; email?: string; company?: string; notify_pref?: string; notify_requests?: boolean; rep_name?: string; rep_phone?: string; rep_email?: string; side?: string };
+type U = { id: string; username: string; role: string; email?: string; company?: string; notify_pref?: string; notify_requests?: boolean; rep_name?: string; rep_phone?: string; rep_email?: string; side?: string; email_vpes?: string };
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const n = (x: unknown) => (parseInt(String(x)) || 0).toLocaleString("en-US");
 const fmtDate = (d?: string | null) => {
@@ -167,8 +169,8 @@ async function buildRequestMails(group: string): Promise<Mail[]> {
   const requester: U | undefined = r0.requested_by ? (await db(`users?id=eq.${enc(r0.requested_by)}&select=id,username,company,rep_name,rep_email`))[0] : undefined;
   // only this side's team hears about it
   const staff: U[] = (await db(`users?role=neq.customer&select=*`)).filter((s: U) => onSide(s, side));
-  let to = uniqEmails([requester?.rep_email, ...staff.filter((s) => s.notify_requests).map((s) => s.email)]);
-  if (!to.length) to = uniqEmails(staff.filter((s) => s.role === "admin").map((s) => s.email)); // nobody set up yet → admins
+  let to = uniqEmails([requester?.rep_email, ...staff.filter((s) => s.notify_requests).map((s) => mailFor(s, side))]);
+  if (!to.length) to = uniqEmails(staff.filter((s) => s.role === "admin").map((s) => mailFor(s, side))); // nobody set up yet → admins
   if (!to.length) return [];
   const who = r0.requester_name || r0.requested_by_username || "A customer";
   const company = r0.company || job?.customer || "";

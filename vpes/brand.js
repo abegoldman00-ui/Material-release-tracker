@@ -21,11 +21,9 @@
     ["'ule-theme'", "'vpes-theme'"],
     // don't create ULE's sample job here
     ["if(currentUser && currentUser.role==='admin' && !jobs.find(j=>j.id===DEFAULT_JOB_ID)){", "if(false){"],
-    // staff create every login: no sign-up link, no invite links
+    // staff create every login: no sign-up link (Admin hides invite links when PAGE_SIDE is vpes)
     [/<div class="login-footer">New to ULETrack\?[\s\S]*?<\/div>/, ''],
     [/get\('invite'\)/g, "get('-')"],
-    [/<div class="sec-label" style="margin-top:1rem">Invite links<\/div>[\s\S]*?(?=<div class="sec-label" style="margin-top:1rem">Bulk status update<\/div>)/, ''],
-    ['<div class="sec-label">Team &amp; clients', '${vpesNewLoginHtml()}<div class="sec-label">Team &amp; clients'],
     // Chrome can skip these libraries on slow phones unless they load async (the page waits for them where needed)
     [/<script src="(?=https:\/\/cdn)/g, '<script async src="'],
     // letterhead on release acknowledgements
@@ -52,7 +50,7 @@
     ["!l.startsWith('#')", "!/^#(?!\\s?\\d)/.test(l)"],
     ['you@ulegroup.com', 'you@vpes.net'],
     ["ULE Group's", "VPES's"], ['ULE Group', 'VPES'],
-    ['ULE Team', 'VPES Team'], ['ULE rep', 'VPES rep'], ['ULETrack', 'VPES Track'],
+    ['ULE rep', 'VPES rep'], ['ULETrack', 'VPES Track'],
     // colors: VPES Brand Guidelines 2026
     [/#0C4DA2/gi,'#224289'], [/#063D85/gi,'#15295A'], [/#3D6FB8/gi,'#3F63AE'], [/#FBCA0F/gi,'#FAD02C'],
     [/#eaf1fb/gi,'#E8EDF7'], [/#b9cdea/gi,'#B4C2E2'],
@@ -66,7 +64,7 @@
   var CSS = `<style>
 :root{--spark:#D52925;--head:'Barlow Semi Condensed','Source Sans 3',Helvetica,Arial,sans-serif}
 body{font-size:15px}
-.header-job,.hero-job,.login-title,.login-brand h1,.no-job-title,.modal-title,.section-title,.metric-value,.hero-pct,.sidebar-app-label{font-family:var(--head)}
+.header-job,.hero-job,.login-title,.login-brand h1,.no-job-title,.modal-title,.section-title,.adm-head h2,.ch-stats b,.metric-value,.hero-pct,.sidebar-app-label{font-family:var(--head)}
 .login-brand h1{font-size:clamp(32px,3.4vw,46px);line-height:1.08;text-transform:uppercase;letter-spacing:.005em}
 .login-title{font-size:27px}
 .section-title{font-size:19px}
@@ -78,47 +76,7 @@ body{font-size:15px}
 .sidebar-logo img.logo-brand{width:100%;max-width:218px}
 [data-theme="dark"] .login-logo img{content:url('${HERE}brand/logo-onblue.png')}
 [data-theme="dark"]{--blue:#8FA8E6;--blue-strong:#B4C2E2;--blue-bg:#17244A;--blue-border:#2E4380}
-.vt-new{border:1px solid var(--border2);border-radius:var(--radius);padding:.9rem;margin-bottom:1.1rem;background:var(--surface2)}
-.vt-new .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
-.vt-new label{font-size:12.5px;font-weight:600;color:var(--text2);display:block}
-.vt-new input,.vt-new select{width:100%;height:36px;margin-top:4px;padding:0 10px;font-size:14px;border:1px solid var(--border2);border-radius:6px;background:var(--surface);color:var(--text)}
-.vt-new .vt-act{display:flex;gap:10px;align-items:center;margin-top:.8rem;flex-wrap:wrap}
-.vt-new .vt-err{color:var(--red);font-size:13px;font-weight:600}
-.vt-new .vt-ok{font-size:13.5px;line-height:1.5;margin-top:.8rem;padding:.7rem .8rem;border-radius:6px;background:var(--green-bg);border:1px solid var(--green-border)}
-@media(max-width:560px){.vt-new .form-grid{grid-template-columns:1fr}.vt-new input,.vt-new select{height:42px;font-size:16px}}
 </style>`;
-
-  // Runs inside the page: the "Create a login" box in the Admin panel
-  var SCRIPT = `
-let _vtMade=null;   // last login created, so its details can be copied once
-function vpesNewLoginHtml(){
-  const made=_vtMade; _vtMade=null;
-  if(made) window._vtCopy='VPES Track: '+location.origin+location.pathname+'\\nUsername: '+made.u+'\\nPassword: '+made.p;
-  return '<div class="sec-label">Create a login</div><div class="vt-new"><div class="form-grid">'
-    +'<label>Username<input id="vt-u" autocomplete="off" autocapitalize="none" spellcheck="false"></label>'
-    +'<label>Password (6+ characters)<input id="vt-p" autocomplete="off" autocapitalize="none" spellcheck="false"></label>'
-    +'<label>Access<select id="vt-r"><option value="customer">Customer: sees assigned jobs, requests releases</option><option value="coordinator">Job Coordinator: logs releases</option><option value="pm">Project Manager: creates jobs, logs releases</option><option value="admin">Admin: everything</option></select></label>'
-    +'<label>Company<input id="vt-c" autocomplete="off"></label>'
-    +'<label>Email (for updates)<input id="vt-e" type="email" autocomplete="off"></label>'
-    +'</div><div class="vt-act"><button class="btn btn-blue" id="vt-btn" onclick="vpesCreateLogin()">Create login</button><span class="vt-err" id="vt-err" role="alert"></span></div>'
-    +(made?'<div class="vt-ok"><b>'+esc(made.u)+' is ready.</b> Password: <b>'+esc(made.p)+'</b>. This is the only time it shows.'+(made.r==='customer'?' Next, assign a job to them below.':'')+' <button class="btn" style="height:28px;font-size:12px;margin-left:6px" onclick="copyToClipboard(window._vtCopy);toast(\\'✓ Copied\\')">Copy details</button></div>':'')
-    +'</div>';
-}
-async function vpesCreateLogin(){
-  const v=id=>document.getElementById(id).value.trim(), err=document.getElementById('vt-err');
-  const u=v('vt-u'), p=document.getElementById('vt-p').value, r=v('vt-r'), c=v('vt-c'), e=v('vt-e');
-  err.textContent='';
-  if(u.length<2){ err.textContent='Enter a username.'; return; }
-  if(p.length<6){ err.textContent='Password must be at least 6 characters.'; return; }
-  if(e && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(e)){ err.textContent='Enter a valid email address.'; return; }
-  setBtnLoading('vt-btn',true,'Creating...');
-  try{
-    await sbRpc('app_admin_create_user',{p_username:u,p_password:p,p_role:r,p_email:e||null,p_company:c||null});
-    _vtMade={u,p,r};
-    await openAdminPanel();
-  }catch(x){ err.textContent=String(x.message||x); setBtnLoading('vt-btn',false,'Create login'); }
-}
-`;
 
   function apply(html, rule, must){
     var from=rule[0], to=rule[1];
@@ -134,8 +92,6 @@ async function vpesCreateLogin(){
     MUST.forEach(function(r){ html=apply(html,r,true); });
     SWAP.forEach(function(r){ html=apply(html,r,false); });
     html=apply(html,['</head>\n<body>', CSS+'\n</head>\n<body>'],true);
-    // before the app's own script runs, so the Admin panel can use it
-    html=apply(html,['// ─── Roles & permissions', SCRIPT+'\n// ─── Roles & permissions'],true);
     return html;
   };
 })(typeof window!=='undefined'?window:globalThis);
