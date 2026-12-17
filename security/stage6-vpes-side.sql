@@ -15,6 +15,7 @@
 --   • Adds a wall on top of the existing rules: a sign-in on one side can't
 --     read, add, change or remove anything on the other. The wall rules are
 --     "restrictive", so they apply no matter what the other rules allow.
+--   • Lets a 'both' login switch sides with one click.
 --   • Lets an admin create logins (used by the VPES page; no self sign-up).
 --
 --  Existing ULE sign-ins, jobs, passwords and rules keep working as they are.
@@ -194,6 +195,36 @@ returns json language sql security definer set search_path = public as $$
   select public.app_login_side(p_username, p_password, 'vpes')
 $$;
 grant execute on function public.app_login(text, text), public.app_login_vpes(text, text) to anon, authenticated;
+
+-- The ULE | VPES switch: a 'both' login that's signed in on one side gets a
+-- sign-in for the other without typing the password again.
+create or replace function public.app_switch_side(p_side text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := public.app_uid(); res json;
+begin
+  if me is null or public.app_side() is null or not public.app_is_both() then
+    raise exception 'This login can''t switch sides.';
+  end if;
+  if p_side is null or p_side not in ('ule','vpes') then raise exception 'Unknown side.'; end if;
+  res := public.app_new_session(me);
+  update public.app_sessions set side = p_side where token = res ->> 'token';
+  return res;
+end $$;
+grant execute on function public.app_switch_side(text) to anon, authenticated;
+
+-- Who am I? Same as Stage 1, plus the side and whether to show the switch
+create or replace function public.app_whoami()
+returns json language plpgsql stable security definer set search_path = public as $$
+declare
+  tok text := public.app_session_token();
+  u   public.users;
+begin
+  if tok is null then return json_build_object('ok', false, 'reason', 'no_token'); end if;
+  select * into u from public.users where id = public.app_uid();
+  if u.id is null or public.app_side() is null then return json_build_object('ok', false, 'reason', 'invalid'); end if;
+  return json_build_object('ok', true, 'id', u.id, 'username', u.username, 'role', u.role,
+                           'side', public.app_side(), 'can_switch', u.side = 'both');
+end $$;
 
 -- 6) Admins create logins on their own side ──────────────────────────────────
 create or replace function public.app_admin_create_user(p_username text, p_password text,

@@ -880,6 +880,19 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
 #my-requests .section-title::before{display:none}
 #my-requests .section-title>span:first-child::before{content:'';display:inline-block;width:12px;height:12px;background:var(--ule-blue);margin-right:10px;vertical-align:-1px}
 @media(max-width:767px){ .metric-label{font-size:10.5px;letter-spacing:.02em} #my-requests .section-title{flex-wrap:wrap} }
+/* ULE | VPES switch (only for logins that can use both sides) */
+.side-switch{display:inline-flex;border:2px solid var(--blue);border-radius:6px;overflow:hidden;flex-shrink:0}
+.side-switch button{height:30px;padding:0 12px;border:none;background:var(--surface);color:var(--blue);font-size:13px;font-weight:800;cursor:pointer}
+.side-switch button:hover:not([aria-pressed="true"]):not(:disabled){background:var(--blue-bg)}
+.side-switch button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--yellow)}
+.side-switch button[aria-pressed="true"]{background:var(--blue);color:var(--surface);cursor:default}
+.side-switch button:disabled{opacity:.6}
+@media(max-width:767px){
+  .header-top:has(.side-switch.on){flex-wrap:wrap}
+  .header-right:has(.side-switch.on){display:contents}
+  .side-switch.on{order:9;width:100%}
+  .side-switch.on button{flex:1;height:36px}
+}
 #log-table [data-col="supplier"],#log-table td[data-label="Supplier"]{display:none!important}
 </style>
 </head>
@@ -1008,6 +1021,9 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
         <div class="sync-pill" title="Connection status">
           <span class="sync-dot" id="sync-dot"></span>
           <span class="sync-label" id="sync-label">Connecting...</span>
+        </div>
+        <div class="side-switch" id="side-switch" role="group" aria-label="Switch company" style="display:none">
+          <button type="button" data-side="ule" onclick="switchSide('ule')">ULE</button><button type="button" data-side="vpes" onclick="switchSide('vpes')">VPES</button>
         </div>
         <button class="btn" id="req-inbox-btn" onclick="openRequestsInbox()" style="display:none" title="Customer release requests"><svg class="ic" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="btn-label">Requests</span><span class="req-count" id="req-count">0</span></button>
         <button class="btn" id="admin-btn" onclick="openAdminPanel()" style="display:none"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="btn-label">Admin</span></button>
@@ -4813,12 +4829,41 @@ let currentUser = null; // {id, username, role}
 
 // Password hashing - reliable across all browsers, no special chars
 // ─── Session helpers ─────────────────────────────────────────────────────────
+// This page's side. The VPES page (/vpes) is this same page with 'vpes' here.
+const PAGE_SIDE='ule';
+function showSideSwitch(on){
+  const el=document.getElementById('side-switch'); if(!el) return;
+  el.style.display=on?'inline-flex':'none'; el.classList.toggle('on',!!on);
+  el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.side===PAGE_SIDE)));
+}
+// Signs in to the other side with the same login, then opens that page. The database
+// only allows this for logins marked 'both'.
+async function switchSide(side){
+  if(side===PAGE_SIDE || !currentUser) return;
+  const btns=document.querySelectorAll('#side-switch button'); btns.forEach(b=>b.disabled=true);
+  try{
+    const s=await sbRpc('app_switch_side',{p_side:side});
+    localStorage.setItem(`${side}-session`, JSON.stringify({id:s.id,username:s.username,role:s.role,token:s.token,legacy:false}));
+    location.href = side==='vpes' ? 'vpes/' : '../';
+  }catch(e){ btns.forEach(b=>b.disabled=false); alert('Could not switch: '+(e.message||e)); }
+}
+// Signing out ends the same person's sign-in on the other side too
+function endOtherSide(){
+  const key=`${PAGE_SIDE==='ule'?'vpes':'ule'}-session`;
+  try{
+    const o=JSON.parse(localStorage.getItem(key)||'null');
+    if(!o || !currentUser || o.id!==currentUser.id) return;
+    localStorage.removeItem(key);
+    if(o.token) fetch(`${SB_URL}/rest/v1/rpc/app_logout`,{method:'POST',headers:{...HDR,'x-ule-session':o.token},body:'{}'}).catch(()=>{});
+  }catch(e){}
+}
 function startSession(s, legacy){
   currentUser = {id:s.id, username:s.username, role:s.role};
   _sessTok = legacy ? null : (s.token||null);
   try { localStorage.setItem('ule-session', JSON.stringify({...currentUser, token:_sessTok, legacy:!!legacy})); } catch(e){}
 }
 function clearSession(){
+  showSideSwitch(false);
   currentUser = null; _sessTok = null;
   _myRep=undefined; _repCache={}; _reqAvail=null; _openReqs=[]; _myReqs=[]; _fulfillGroup=null;
   const _rb=document.getElementById('request-btn'); if(_rb) _rb.style.display='none';
@@ -4843,7 +4888,7 @@ async function securityCheck(){
   if(!_sessTok){ _secStatus = 'legacy'; return; }
   try{
     const w = await sbRpc('app_whoami', {});
-    if(w && w.ok){ _secStatus='ok';
+    if(w && w.ok){ _secStatus='ok'; showSideSwitch(!!w.can_switch);
       if(currentUser && w.role && w.role!==currentUser.role){ currentUser.role=w.role; startSession({...currentUser, token:_sessTok}); showApp(); }
     }
     else if(w && w.reason==='invalid'){ _secStatus='expired'; forceSignOut('Your session has expired. Please sign in again.'); }
@@ -5069,6 +5114,7 @@ async function submitRegister() {
 
 function logout() {
   if(!confirm('Sign out?')) return;
+  endOtherSide();
   if(_sessTok){ sbRpc('app_logout', {}).catch(()=>{}); }
   clearSession();
   document.getElementById('user-badge').style.display = 'none';

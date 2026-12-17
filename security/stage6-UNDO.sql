@@ -21,6 +21,8 @@ do $$ declare r record; begin
 end $$;
 drop trigger if exists trg_job_side  on public.jobs;
 drop trigger if exists trg_user_side on public.users;
+update public.users set side='ule' where side='both';
+drop function if exists public.app_switch_side(text);
 drop function if exists public.app_login_vpes(text,text);
 drop function if exists public.app_admin_create_user(text,text,text,text,text);
 delete from public.app_sessions where side='vpes';

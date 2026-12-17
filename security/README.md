@@ -97,6 +97,7 @@ Order matters: emails first, then the database, then the page.
 - The VPES page is this same site with `vpes/brand.js` applied, so ULETrack updates reach it automatically.
   After changing sign-in, Admin or invite code in `index.html`, open uletrack.com/vpes once to make sure it still loads.
 - If you ever re-run Stage 1 or 3, run Stage 6 again right after.
+- Logins marked `both` see a **ULE | VPES** switch at the top of the page. Nobody else does.
 - Let someone else use both sides: `update public.users set side='both' where username='NAME';`
 
 ## If something goes wrong

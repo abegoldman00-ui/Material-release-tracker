@@ -14,6 +14,7 @@
   var MUST=[
     // sign in to the VPES side
     ["sbRpc('app_login', {", "sbRpc('app_login_vpes', {"],
+    ["const PAGE_SIDE='ule';", "const PAGE_SIDE='vpes';"],
     // keep the two sides' sign-ins apart in the same browser
     ["'ule-session'", "'vpes-session'"],
     ["'ule-requester'", "'vpes-requester'"],
