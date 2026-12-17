@@ -6,6 +6,8 @@
 //   RESEND_API_KEY   (required)
 //   NOTIFY_FROM      (optional, default "ULETrack <notify@uletrack.com>")
 //   SITE_URL         (optional, default "https://uletrack.com")
+//   NOTIFY_FROM_VPES (optional, default "VPES Track <notify@uletrack.com>")
+//   SITE_URL_VPES    (optional, default SITE_URL + "/vpes")
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
 const SB = Deno.env.get("SUPABASE_URL")!;
@@ -14,6 +16,21 @@ const RESEND_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const RESEND_URL = Deno.env.get("RESEND_URL") ?? "https://api.resend.com";
 const FROM = Deno.env.get("NOTIFY_FROM") ?? "ULETrack <notify@uletrack.com>";
 const SITE = (Deno.env.get("SITE_URL") ?? "https://uletrack.com").replace(/\/$/, "");
+// Two sides, one database (security/stage6): each job and login is 'ule' or 'vpes'.
+// Until Stage 6 is installed nothing has a side, so everything is ULE.
+const BRANDS = {
+  ule: { app: "ULETrack", co: "ULE Group", foot: "ULE Group · Powered by Partnerships", from: FROM, site: SITE,
+    blue: "#0C4DA2", gold: "#FBCA0F",
+    head: `<img src="${SITE}/brand/logo-onblue.png" width="96" alt="ULE Group" style="display:inline-block;vertical-align:middle">
+    <span style="color:#fff;font-size:16px;font-weight:bold;vertical-align:middle;margin-left:10px">ULETrack</span>` },
+  vpes: { app: "VPES Track", co: "Villa Park Electrical Supply", foot: "Villa Park Electrical Supply · A ULE Group Company · 420 W. North Ave, Addison, IL · (630) 629-3990",
+    from: Deno.env.get("NOTIFY_FROM_VPES") ?? "VPES Track <notify@uletrack.com>", site: (Deno.env.get("SITE_URL_VPES") ?? `${SITE}/vpes`).replace(/\/$/, ""),
+    blue: "#224289", gold: "#FAD02C",
+    head: `<img src="${SITE}/vpes/brand/logo-email.png" width="230" alt="Villa Park Electrical Supply" style="display:block">` },
+};
+type Brand = typeof BRANDS.ule;
+const brandOf = (x?: { side?: string } | null): Brand => (x?.side === "vpes" ? BRANDS.vpes : BRANDS.ule);
+const onSide = (u: { side?: string }, side: string) => (u.side ?? "ule") === side || u.side === "both";
 const NOW = () => { const v = Deno.env.get("NOTIFY_NOW"); return v ? new Date(v) : new Date(); };
 
 // ── Database (service role: bypasses row security; this code runs server-side only) ──
@@ -30,7 +47,7 @@ const inList = (xs: (string | number)[]) => `(${xs.map((x) => `"${String(x).repl
 const enc = encodeURIComponent;
 
 // ── Helpers ──
-type U = { id: string; username: string; role: string; email?: string; company?: string; notify_pref?: string; notify_requests?: boolean; rep_name?: string; rep_phone?: string; rep_email?: string };
+type U = { id: string; username: string; role: string; email?: string; company?: string; notify_pref?: string; notify_requests?: boolean; rep_name?: string; rep_phone?: string; rep_email?: string; side?: string };
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const n = (x: unknown) => (parseInt(String(x)) || 0).toLocaleString("en-US");
 const fmtDate = (d?: string | null) => {
@@ -64,47 +81,46 @@ async function jobProgress(jobId: string) {
 }
 
 // ── Email layout ──
-function meter(pct: number) {
+function meter(pct: number, b: Brand) {
   const p = Math.max(0, Math.min(100, pct));
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:6px 0 2px"><tr>
-    <td style="height:10px;width:${p}%;background:#FBCA0F;border-radius:3px 0 0 3px;font-size:0;line-height:0">&nbsp;</td>
+    <td style="height:10px;width:${p}%;background:${b.gold};border-radius:3px 0 0 3px;font-size:0;line-height:0">&nbsp;</td>
     <td style="height:10px;width:${100 - p}%;background:#e3e3e3;border-radius:0 3px 3px 0;font-size:0;line-height:0">&nbsp;</td></tr></table>`;
 }
-function layout(opts: { preheader: string; heading: string; sub?: string; body: string; cta?: { label: string; url: string }; footerNote?: string }) {
+function layout(b: Brand, opts: { preheader: string; heading: string; sub?: string; body: string; cta?: { label: string; url: string }; footerNote?: string }) {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(opts.heading)}</title></head>
 <body style="margin:0;padding:0;background:#f5f6f8;font-family:Helvetica,Arial,sans-serif;color:#3B3A3A">
 <span style="display:none!important;opacity:0;color:transparent;max-height:0;overflow:hidden">${esc(opts.preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f6f8;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e3e3e3">
-  <tr><td style="background:#0C4DA2;padding:18px 24px">
-    <img src="${SITE}/brand/logo-onblue.png" width="96" alt="ULE Group" style="display:inline-block;vertical-align:middle">
-    <span style="color:#fff;font-size:16px;font-weight:bold;vertical-align:middle;margin-left:10px">ULETrack</span>
+  <tr><td style="background:${b.blue};padding:18px 24px">
+    ${b.head}
   </td></tr>
-  <tr><td style="height:4px;background:#FBCA0F;font-size:0;line-height:0">&nbsp;</td></tr>
+  <tr><td style="height:4px;background:${b.gold};font-size:0;line-height:0">&nbsp;</td></tr>
   <tr><td style="padding:26px 24px 8px">
     <div style="font-size:21px;font-weight:bold;line-height:1.25;color:#3B3A3A">${esc(opts.heading)}</div>
     ${opts.sub ? `<div style="font-size:14px;color:#626161;margin-top:6px">${opts.sub}</div>` : ""}
   </td></tr>
   <tr><td style="padding:10px 24px 8px;font-size:14px;line-height:1.5">${opts.body}</td></tr>
-  ${opts.cta ? `<tr><td style="padding:14px 24px 26px"><a href="${opts.cta.url}" style="display:inline-block;background:#0C4DA2;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:12px 20px;border-radius:10px">${esc(opts.cta.label)}</a></td></tr>` : ""}
+  ${opts.cta ? `<tr><td style="padding:14px 24px 26px"><a href="${opts.cta.url}" style="display:inline-block;background:${b.blue};color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:12px 20px;border-radius:10px">${esc(opts.cta.label)}</a></td></tr>` : ""}
   <tr><td style="padding:16px 24px 22px;border-top:1px solid #e3e3e3;font-size:12px;color:#8c8b8b;line-height:1.5">
     ${opts.footerNote ? opts.footerNote + "<br>" : ""}
-    ULE Group · Powered by Partnerships · <a href="${SITE}/?settings=email" style="color:#8c8b8b">Email settings</a>
+    ${b.foot} · <a href="${b.site}/?settings=email" style="color:#8c8b8b">Email settings</a>
   </td></tr>
 </table></td></tr></table></body></html>`;
 }
 const itemTable = (rows: string[][], heads: string[]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;margin-top:6px">
   <tr>${heads.map((h, i) => `<td style="padding:7px 6px;border-bottom:2px solid #3B3A3A;font-weight:bold;${i ? "text-align:right" : ""}">${esc(h)}</td>`).join("")}</tr>
   ${rows.map((r) => `<tr>${r.map((c, i) => `<td style="padding:7px 6px;border-bottom:1px solid #e3e3e3;${i ? "text-align:right;white-space:nowrap" : ""}">${c}</td>`).join("")}</tr>`).join("")}</table>`;
-const repLine = (u?: U) => u && (u.rep_name || u.rep_email || u.rep_phone)
-  ? `Questions? Your ULE Group rep: <b>${esc(u.rep_name ?? "")}</b>${u.rep_phone ? ` · ${esc(u.rep_phone)}` : ""}${u.rep_email ? ` · <a href="mailto:${esc(u.rep_email)}" style="color:#0C4DA2">${esc(u.rep_email)}</a>` : ""}` : "";
+const repLine = (b: Brand, u?: U) => u && (u.rep_name || u.rep_email || u.rep_phone)
+  ? `Questions? Your ${b === BRANDS.vpes ? "VPES" : b.co} rep: <b>${esc(u.rep_name ?? "")}</b>${u.rep_phone ? ` · ${esc(u.rep_phone)}` : ""}${u.rep_email ? ` · <a href="mailto:${esc(u.rep_email)}" style="color:${b.blue}">${esc(u.rep_email)}</a>` : ""}` : "";
 
 // ── Resend ──
-type Mail = { to: string[]; subject: string; html: string; reply_to?: string };
+type Mail = { from: string; to: string[]; subject: string; html: string; reply_to?: string };
 async function sendAll(mails: Mail[]) {
   const results: string[] = [];
   for (let i = 0; i < mails.length; i += 100) {
-    const batch = mails.slice(i, i + 100).map((m) => ({ from: FROM, to: m.to, subject: m.subject, html: m.html, ...(m.reply_to ? { reply_to: m.reply_to } : {}) }));
+    const batch = mails.slice(i, i + 100).map((m) => ({ from: m.from, to: m.to, subject: m.subject, html: m.html, ...(m.reply_to ? { reply_to: m.reply_to } : {}) }));
     const r = await fetch(`${RESEND_URL}/emails/batch`, { method: "POST", headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(batch) });
     const t = await r.text();
     if (!r.ok) throw new Error(`Resend ${r.status}: ${t}`);
@@ -115,8 +131,9 @@ async function sendAll(mails: Mail[]) {
 
 // ── Builders ──
 async function buildReleaseMails(jobId: string, rowIds: string[], delivered: boolean, skip: Set<string> = new Set()): Promise<Mail[]> {
-  const [job] = await db(`jobs?id=eq.${enc(jobId)}&select=id,name,customer`);
+  const [job] = await db(`jobs?id=eq.${enc(jobId)}&select=*`);
   if (!job) return [];
+  const b = brandOf(job);
   const rels = await db(`releases?id=in.${enc(inList(rowIds))}&select=item_id,qty,status,release_name,release_date,requested_by_name`);
   if (!rels.length) return [];
   const recips = (await customerRecipients(jobId, ["all"])).filter((u) => delivered || !skip.has(u.email!.trim().toLowerCase()));
@@ -129,15 +146,15 @@ async function buildReleaseMails(jobId: string, rowIds: string[], delivered: boo
   const reqBy = rels.find((r: any) => r.requested_by_name)?.requested_by_name;
   const body = `<div>${rels.length} item${rels.length === 1 ? "" : "s"} · ${n(units)} units${reqBy ? ` · requested by ${esc(reqBy)}` : ""}</div>
     ${itemTable(rels.slice(0, 25).map((r: any) => [esc(r.item_id), n(r.qty)]), ["Item", "Qty"])}
-    ${rels.length > 25 ? `<div style="color:#8c8b8b;font-size:12px;margin-top:6px">+ ${rels.length - 25} more in ULETrack</div>` : ""}
-    <div style="margin-top:20px;font-weight:bold">${esc(job.name)} is ${prog.pct}% released</div>${meter(prog.pct)}
+    ${rels.length > 25 ? `<div style="color:#8c8b8b;font-size:12px;margin-top:6px">+ ${rels.length - 25} more in ${b.app}</div>` : ""}
+    <div style="margin-top:20px;font-weight:bold">${esc(job.name)} is ${prog.pct}% released</div>${meter(prog.pct, b)}
     <div style="font-size:12px;color:#8c8b8b">${n(prog.released)} of ${n(prog.total)} units</div>`;
   return recips.map((u) => ({
-    to: [u.email!],
+    from: b.from, to: [u.email!],
     subject: `${job.name}: ${heading}`,
     reply_to: validEmail(u.rep_email) ? u.rep_email : undefined,
-    html: layout({ preheader: `${what} · ${n(units)} units · ${job.name}`, heading, sub: `${esc(job.name)}${job.customer ? ` · ${esc(job.customer)}` : ""}`, body,
-      cta: { label: "View in ULETrack", url: `${SITE}/?job=${enc(jobId)}` }, footerNote: repLine(u) }),
+    html: layout(b, { preheader: `${what} · ${n(units)} units · ${job.name}`, heading, sub: `${esc(job.name)}${job.customer ? ` · ${esc(job.customer)}` : ""}`, body,
+      cta: { label: `View in ${b.app}`, url: `${b.site}/?job=${enc(jobId)}` }, footerNote: repLine(b, u) }),
   }));
 }
 
@@ -145,9 +162,11 @@ async function buildRequestMails(group: string): Promise<Mail[]> {
   const lines = await db(`release_requests?request_group=eq.${enc(group)}&select=*`);
   if (!lines.length) return [];
   const r0 = lines[0];
-  const [job] = await db(`jobs?id=eq.${enc(r0.job_id)}&select=id,name,customer`);
+  const [job] = await db(`jobs?id=eq.${enc(r0.job_id)}&select=*`);
+  const b = brandOf(job), side = b === BRANDS.vpes ? "vpes" : "ule";
   const requester: U | undefined = r0.requested_by ? (await db(`users?id=eq.${enc(r0.requested_by)}&select=id,username,company,rep_name,rep_email`))[0] : undefined;
-  const staff: U[] = await db(`users?role=neq.customer&select=id,username,email,role,notify_requests`);
+  // only this side's team hears about it
+  const staff: U[] = (await db(`users?role=neq.customer&select=*`)).filter((s: U) => onSide(s, side));
   let to = uniqEmails([requester?.rep_email, ...staff.filter((s) => s.notify_requests).map((s) => s.email)]);
   if (!to.length) to = uniqEmails(staff.filter((s) => s.role === "admin").map((s) => s.email)); // nobody set up yet → admins
   if (!to.length) return [];
@@ -160,21 +179,22 @@ async function buildRequestMails(group: string): Promise<Mail[]> {
     ${itemTable(lines.map((l: any) => [esc(l.item_id), n(l.qty)]), ["Item", "Qty"])}
     <div style="margin-top:14px">${r0.release_name ? `Release name: <b>${esc(r0.release_name)}</b><br>` : ""}${r0.needed_by ? `Needed on site by: <b>${fmtDate(r0.needed_by)}</b><br>` : ""}${r0.note ? `Note: “${esc(r0.note)}”` : ""}</div>`;
   return [{
-    to, subject: `New release request: ${job?.name ?? r0.job_id}${company ? ` (${company})` : ""}`,
+    from: b.from, to, subject: `New release request: ${job?.name ?? r0.job_id}${company ? ` (${company})` : ""}`,
     reply_to: validEmail(r0.requester_email) ? r0.requester_email : undefined,
-    html: layout({ preheader: `${who} requested ${lines.length} item(s) on ${job?.name ?? ""}`, heading: `New release request`, sub: `${esc(job?.name ?? r0.job_id)}${company ? ` · ${esc(company)}` : ""}`,
-      body, cta: { label: "Open requests", url: `${SITE}/?job=${enc(r0.job_id)}&requests=1` } }),
+    html: layout(b, { preheader: `${who} requested ${lines.length} item(s) on ${job?.name ?? ""}`, heading: `New release request`, sub: `${esc(job?.name ?? r0.job_id)}${company ? ` · ${esc(company)}` : ""}`,
+      body, cta: { label: "Open requests", url: `${b.site}/?job=${enc(r0.job_id)}&requests=1` } }),
   }];
 }
 
 async function buildWeekly(): Promise<Mail[]> {
   const since = new Date(NOW().getTime() - 7 * 86400000).toISOString().slice(0, 10);
-  const users: U[] = await db(`users?role=eq.customer&notify_pref=in.(all,weekly)&select=id,username,email,company,rep_name,rep_phone,rep_email`);
+  const users: U[] = await db(`users?role=eq.customer&notify_pref=in.(all,weekly)&select=*`);
   const mails: Mail[] = [];
   for (const u of users.filter((x) => validEmail(x.email))) {
+    const b = brandOf(u);
     const asn = await db(`job_assignments?user_id=eq.${enc(u.id)}&select=job_id`);
     if (!asn.length) continue;
-    const jobs = await db(`jobs?id=in.${enc(inList(asn.map((a: any) => a.job_id)))}&select=id,name,customer&order=name.asc`);
+    const jobs = await db(`jobs?id=in.${enc(inList(asn.map((a: any) => a.job_id)))}&select=*&order=name.asc`);
     const sections: string[] = [];
     for (const job of jobs) {
       const week = await db(`releases?job_id=eq.${enc(job.id)}&release_date=gte.${since}&select=item_id,qty,release_name,bulk_id,release_date&order=release_date.desc`);
@@ -189,17 +209,17 @@ async function buildWeekly(): Promise<Mail[]> {
       }
       const openN = new Set(open.map((o: any) => o.request_group)).size;
       sections.push(`<div style="margin:18px 0 6px;font-size:16px;font-weight:bold">${esc(job.name)}</div>
-        <div style="font-size:13px;color:#626161">${prog.pct}% released · ${n(prog.released)} of ${n(prog.total)} units${openN ? ` · ${openN} open request${openN === 1 ? "" : "s"}` : ""}</div>${meter(prog.pct)}
+        <div style="font-size:13px;color:#626161">${prog.pct}% released · ${n(prog.released)} of ${n(prog.total)} units${openN ? ` · ${openN} open request${openN === 1 ? "" : "s"}` : ""}</div>${meter(prog.pct, b)}
         ${groups.size ? itemTable([...groups.values()].map((g) => [`${esc(g.name)} <span style="color:#8c8b8b">· ${fmtDate(g.date)}</span>`, `${g.items} item${g.items === 1 ? "" : "s"}`, n(g.units)]), ["Released this week", "Items", "Units"])
           : `<div style="font-size:13px;color:#8c8b8b;margin-top:6px">No releases this week.</div>`}
-        <div style="margin-top:8px"><a href="${SITE}/?job=${enc(job.id)}" style="color:#0C4DA2;font-size:13px">Open ${esc(job.name)}</a></div>`);
+        <div style="margin-top:8px"><a href="${b.site}/?job=${enc(job.id)}" style="color:${b.blue};font-size:13px">Open ${esc(job.name)}</a></div>`);
     }
     if (!sections.length) continue;
     mails.push({
-      to: [u.email!], subject: `Your weekly ULETrack summary`,
+      from: b.from, to: [u.email!], subject: `Your weekly ${b.app} summary`,
       reply_to: validEmail(u.rep_email) ? u.rep_email : undefined,
-      html: layout({ preheader: `This week's releases on your jobs`, heading: "Your week in releases", sub: `Week ending ${NOW().toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" })}`,
-        body: sections.join(""), cta: { label: "Open ULETrack", url: SITE }, footerNote: repLine(u) }),
+      html: layout(b, { preheader: `This week's releases on your jobs`, heading: "Your week in releases", sub: `Week ending ${NOW().toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" })}`,
+        body: sections.join(""), cta: { label: `Open ${b.app}`, url: b.site }, footerNote: repLine(b, u) }),
     });
   }
   return mails;
@@ -212,7 +232,8 @@ async function buildReplyMails(ref: string): Promise<Mail[]> {
   const lines = await db(`release_requests?request_group=eq.${enc(group)}&select=*`);
   if (!lines.length) return [];
   const r0 = lines[0];
-  const [job] = await db(`jobs?id=eq.${enc(r0.job_id)}&select=id,name,customer`);
+  const [job] = await db(`jobs?id=eq.${enc(r0.job_id)}&select=*`);
+  const b = brandOf(job);
   const login: U | undefined = r0.requested_by ? (await db(`users?id=eq.${enc(r0.requested_by)}&select=id,username,email,notify_pref,rep_name,rep_phone,rep_email`))[0] : undefined;
   if (login?.notify_pref === "off") return [];
   const to = uniqEmails([r0.requester_email, login?.email]);
@@ -225,18 +246,18 @@ async function buildReplyMails(ref: string): Promise<Mail[]> {
   const units = mine.reduce((s: number, l: any) => s + (parseInt(l.qty) || 0), 0);
   const body = `<div>${hello}</div>
     <div style="margin-top:8px">${released
-      ? `ULE Group released the material you requested${r0.needed_by ? `, needed on site by <b>${fmtDate(r0.needed_by)}</b>` : ""}.`
-      : `ULE Group couldn't fill this request as submitted.`}</div>
-    ${!released && r0.staff_note ? `<div style="margin-top:12px;padding:10px 12px;background:#fff7d6;border-left:3px solid #FBCA0F;border-radius:6px"><b>Note from ULE Group:</b> ${esc(r0.staff_note)}</div>` : ""}
+      ? `${b.co} released the material you requested${r0.needed_by ? `, needed on site by <b>${fmtDate(r0.needed_by)}</b>` : ""}.`
+      : `${b.co} couldn't fill this request as submitted.`}</div>
+    ${!released && r0.staff_note ? `<div style="margin-top:12px;padding:10px 12px;background:#fff7d6;border-left:3px solid ${b.gold};border-radius:6px"><b>Note from ${b === BRANDS.vpes ? "VPES" : b.co}:</b> ${esc(r0.staff_note)}</div>` : ""}
     ${itemTable(mine.map((l: any) => [esc(l.item_id), n(l.qty)]), ["Item", "Qty"])}
     <div style="font-size:12px;color:#8c8b8b;margin-top:6px">${mine.length} item${mine.length === 1 ? "" : "s"} · ${n(units)} units${r0.handled_by_username ? ` · handled by ${esc(r0.handled_by_username)}` : ""}</div>
     ${!released ? `<div style="margin-top:14px">Reply to this email or call your rep to sort out next steps.</div>` : ""}`;
   return [{
-    to, subject: `${job?.name ?? "Your job"}: ${heading}`,
+    from: b.from, to, subject: `${job?.name ?? "Your job"}: ${heading}`,
     reply_to: validEmail(login?.rep_email) ? login!.rep_email : undefined,
-    html: layout({ preheader: released ? `Released: ${mine.length} item(s) on ${job?.name ?? ""}` : `Declined: ${r0.staff_note ?? "see details"}`,
+    html: layout(b, { preheader: released ? `Released: ${mine.length} item(s) on ${job?.name ?? ""}` : `Declined: ${r0.staff_note ?? "see details"}`,
       heading, sub: `${esc(job?.name ?? r0.job_id)}${job?.customer ? ` · ${esc(job.customer)}` : ""}`, body,
-      cta: { label: "View in ULETrack", url: `${SITE}/?job=${enc(r0.job_id)}` }, footerNote: repLine(login) }),
+      cta: { label: `View in ${b.app}`, url: `${b.site}/?job=${enc(r0.job_id)}` }, footerNote: repLine(b, login) }),
   }];
 }
 
@@ -286,7 +307,8 @@ Deno.serve(async (req) => {
     else if (body.mode === "weekly") { const m = await buildWeekly(); out = m.length ? await sendAll(m) : "nothing to send"; }
     else if (body.mode === "test") {
       if (!validEmail(body.to)) return new Response("bad address", { status: 400 });
-      out = await sendAll([{ to: [body.to], subject: "ULETrack test email", html: layout({ preheader: "Email notifications are working", heading: "Email notifications are working", body: "This is a test from ULETrack. Release updates, request alerts and the Friday summary will look like this.", cta: { label: "Open ULETrack", url: SITE } }) }]);
+      const b = brandOf(body);
+      out = await sendAll([{ from: b.from, to: [body.to], subject: `${b.app} test email`, html: layout(b, { preheader: "Email notifications are working", heading: "Email notifications are working", body: `This is a test from ${b.app}. Release updates, request alerts and the Friday summary will look like this.`, cta: { label: `Open ${b.app}`, url: b.site } }) }]);
     } else return new Response("unknown mode", { status: 400 });
     return new Response(JSON.stringify({ ok: true, out }), { headers: { "Content-Type": "application/json" } });
   } catch (e) {

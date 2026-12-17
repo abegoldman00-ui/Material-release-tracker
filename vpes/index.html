@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VPES Track · Villa Park Electrical Supply</title>
+<link rel="icon" type="image/png" href="brand/favicon-32.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#224289;color:#fff;font:15px/1.5 'Source Sans 3',Helvetica,Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box}img{width:240px;max-width:80vw;display:block;margin:0 auto 18px}</style>
+</head>
+<body>
+<div><img src="brand/logo-onblue.png" alt="Villa Park Electrical Supply"><div id="vt-msg">Loading VPES Track…</div></div>
+<!--
+  This page is ULETrack with VPES branding. It loads the main ULETrack page and
+  applies vpes/brand.js to it, so every ULETrack update shows up here by itself.
+  Don't copy ULETrack's code into this folder.
+-->
+<script src="brand.js"></script>
+<script>
+(async function(){
+  var say=function(t){ document.getElementById('vt-msg').textContent=t; };
+  try{
+    var r=await fetch('../index.html',{cache:'no-cache'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    var html=vpesBrand(await r.text());
+    document.open(); document.write(html); document.close();
+  }catch(e){
+    console.error(e);
+    say(e && e.vpesRule
+      ? 'VPES Track is being updated. Please call the counter at (630) 629-3990.'
+      : 'VPES Track could not load. Check your connection and refresh.');
+  }
+})();
+</script>
+<noscript>VPES Track needs JavaScript turned on.</noscript>
+</body>
+</html>

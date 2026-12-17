@@ -14,6 +14,8 @@ to stop after.
 | `stage4-customer-features.sql` | Any time after Step 3 | Adds rep contact info + customer release requests. Additive only. |
 | `stage5-notifications.sql` | After the notify function is deployed | Email notifications (release updates, request alerts, Friday summary). |
 | `stage5-UNDO.sql` | Emergency only | Turns email notifications off and removes them. |
+| `stage6-vpes-side.sql` | After the updated notify function is deployed | Adds the VPES side (uletrack.com/vpes) and the wall between it and ULE. |
+| `stage6-UNDO.sql` | Emergency only | Removes the wall. Refuses to run while VPES jobs or logins exist. |
 | `stage4-UNDO.sql` | Emergency only | Removes rep info + release requests (deletes saved requests). |
 
 ## Step 1 — install secure sign-in
@@ -83,8 +85,25 @@ to stop after.
 - Pause everything: `update public.notify_config set value='true' where key='paused';` (set back to `false` to resume).
 - Customer emails never include supplier, need-by, notes or who logged a release.
 
+## Step 6 — the VPES side (uletrack.com/vpes)
+Order matters: emails first, then the database, then the page.
+1. Supabase → **Edge Functions → notify** → replace the code with all of `supabase/functions/notify/index.ts` → **Deploy**.
+   (Skipping this would send VPES request alerts to the ULE team.)
+2. SQL Editor → paste all of `stage6-vpes-side.sql` → change `YOUR-USERNAME` to your own username → **Run**.
+3. Expect one row: `Stage 6 installed | 10 | (your ULE jobs) | 0 | (your username)`.
+4. Merge the `vpes/` folder to GitHub, then sign in at uletrack.com/vpes with your usual login.
+5. **Admin → Create a login** for each VPES team member and contractor. ULE logins don't work there, and VPES logins don't work on uletrack.com.
+
+- The VPES page is this same site with `vpes/brand.js` applied, so ULETrack updates reach it automatically.
+  After changing sign-in, Admin or invite code in `index.html`, open uletrack.com/vpes once to make sure it still loads.
+- If you ever re-run Stage 1 or 3, run Stage 6 again right after.
+- Let someone else use both sides: `update public.users set side='both' where username='NAME';`
+
 ## If something goes wrong
-Run `stage3-UNDO.sql`. Everything returns to how it worked before Step 3,
+**Once the VPES side is in use, do not run `stage3-UNDO.sql`:** it opens every job on both sides to anyone.
+To take only VPES offline, use the two lines at the top of `stage6-UNDO.sql`.
+
+Before VPES: run `stage3-UNDO.sql`. Everything returns to how it worked before Step 3,
 including for people already signed in. Nothing is deleted.
 
 ## What changes for people
