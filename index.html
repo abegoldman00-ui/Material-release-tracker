@@ -281,11 +281,40 @@ td .btn{box-shadow:none}
 .empty-state{text-align:center;padding:3rem 1rem;color:var(--text3);font-size:13px;white-space:normal}
 
 /* ── No job selected ── */
-.no-job{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:5rem 2rem;text-align:center;gap:.7rem}
-.no-job-icon{width:64px;height:64px;border-radius:18px;background:var(--blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:.4rem}
-.no-job-icon svg{width:30px;height:30px}
-.no-job-title{font-size:18px;font-weight:700;color:var(--text);letter-spacing:-.01em}
-.no-job-sub{font-size:14px;color:var(--text2);max-width:360px;margin-bottom:.6rem}
+.no-job{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;flex:1;padding:0;text-align:left;gap:0}
+.no-job-icon{display:none}
+.no-job-title{display:none}
+.no-job-sub{display:none}
+/* ── Home dashboard ── */
+.home-dash{width:100%;padding:1.9rem 2.25rem 3rem}
+.home-stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1.75rem}
+.home-stat{padding:1.1rem 1.4rem;border-left:1px solid var(--border)}
+.home-stat:first-child{border-left:none}
+.home-stat-label{font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.home-stat-value{font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+.home-stat-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.home-alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:1.75rem}
+.home-alert{display:flex;align-items:center;gap:10px;padding:.75rem 1rem;border-radius:12px;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .12s}
+.home-alert:hover{opacity:.82}
+.home-alert.overdue{background:rgba(220,38,38,.1);color:#b91c1c;border:1px solid rgba(220,38,38,.18)}
+.home-alert.warn{background:rgba(234,170,0,.12);color:#92610a;border:1px solid rgba(234,170,0,.2)}
+.home-alert svg{flex-shrink:0;width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.home-jobs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.home-job-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.2rem 1.3rem;cursor:pointer;transition:box-shadow .15s,border-color .15s;display:flex;flex-direction:column;gap:10px}
+.home-job-card:hover{box-shadow:var(--shadow-md,0 4px 16px -4px rgba(14,26,46,.18));border-color:var(--blue)}
+.hjc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hjc-name{font-size:14.5px;font-weight:700;line-height:1.25;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hjc-cust{font-size:12px;color:var(--text3);margin-top:3px;display:flex;align-items:center;gap:5px}
+.hjc-pct{font-size:22px;font-weight:800;color:var(--blue);letter-spacing:-.03em;flex-shrink:0}
+.hjc-bar{height:6px;background:var(--border2);border-radius:3px;overflow:hidden}
+.hjc-bar-fill{height:100%;background:var(--blue);border-radius:3px}
+.hjc-badges{display:flex;gap:5px;flex-wrap:wrap}
+.hjc-badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px}
+.hjc-badge.overdue{background:rgba(220,38,38,.12);color:#dc2626}
+.hjc-badge.warn{background:rgba(234,170,0,.13);color:#a07000}
+.hjc-badge.done{background:rgba(34,197,94,.11);color:#15803d}
+.hjc-sub{font-size:12px;color:var(--text3)}
+@media(max-width:600px){.home-stat-strip{grid-template-columns:repeat(2,1fr)}.home-stat:nth-child(3){border-left:none}.home-jobs-grid{grid-template-columns:1fr}}
 
 /* ── Activity feed ── */
 #activity-feed{padding:.35rem 1.1rem}
@@ -995,7 +1024,8 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
     </div>
     <div class="header-tabs">
       <div class="nav" id="main-nav" style="display:none">
-        <button class="nav-btn active" onclick="showTab('dashboard')"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></button>
+        <button class="nav-btn" onclick="goHome()" title="Back to home dashboard" style="margin-right:4px"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></button>
+        <button class="nav-btn active" onclick="showTab('dashboard')"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Job</span></button>
         <button class="nav-btn" onclick="showTab('detail')"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>All items</span></button>
         <button class="nav-btn" onclick="showTab('log')"><svg class="ic" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>Release log</span></button>
       </div>
@@ -1005,10 +1035,9 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
   <div class="content" id="main-content">
     <!-- No job selected state -->
     <div class="no-job" id="no-job-state">
-      <div class="no-job-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></div>
-      <div class="no-job-title">No job selected</div>
-      <div class="no-job-sub" id="no-job-sub">Choose a job from the sidebar, or create a new one to get started.</div>
-      <button class="btn btn-blue" id="no-job-create-btn" onclick="openNewJobModal()">+ Create first job</button>
+      <div class="home-dash" id="home-dash"></div>
+      <div id="no-job-sub" style="display:none"></div>
+      <button class="btn btn-blue" id="no-job-create-btn" onclick="openNewJobModal()" style="display:none">+ Create first job</button>
     </div>
 
     <!-- Job tabs (hidden until job selected) -->
@@ -1371,10 +1400,10 @@ async function loadAll(){
     setSyncStatus('ok','Live');
     renderSidebar();
 
-    // Auto-select first job
+    // Auto-select only via deep-link; otherwise show home dashboard
     const _dl = takeDeepLink();
     if(_dl.job && jobs.some(j=>j.id===_dl.job)) await selectJob(_dl.job);
-    else if(jobs.length>0 && !currentJobId) await selectJob(jobs[0].id);
+    else renderHomeDashboard();
     if(_dl.settings==='email') setTimeout(openEmailSettings, 300);
     else if(_dl.requests && !isCustomer()) setTimeout(openRequestsInbox, 300);
 
@@ -1490,12 +1519,13 @@ async function pollTick(){
             refreshAll();
             loadActivity();
           }else{
-            // current job was deleted or access revoked → drop back to no-job state
+            // current job was deleted or access revoked → drop back to home dashboard
             currentJobId=null; releases=[];
             document.getElementById('no-job-state').style.display='flex';
             document.getElementById('job-tabs').style.display='none';
             document.getElementById('main-nav').style.display='none';
             setJobHeader(null);
+            renderHomeDashboard();
           }
         }
         setSyncStatus('ok','Live');
@@ -1713,6 +1743,111 @@ function closeOverview(e){
   document.getElementById('ov-overlay').classList.remove('open');
 }
 
+// ─── Home dashboard ───────────────────────────────────────────────────────────
+function renderHomeDashboard(){
+  const el=document.getElementById('home-dash');
+  if(!el) return;
+  if(isCustomer()){ el.innerHTML=''; return; } // customers always land in a job
+  const today=new Date(); today.setHours(0,0,0,0);
+
+  // Aggregate stats
+  let totalItems=0, totalReleased=0, totalBomQty=0, totalRelQty=0;
+  let allOverdue=[], allOver=[];
+  jobs.forEach(job=>{
+    const items=(jobItems[job.id]||[]).filter(isReleasable);
+    totalItems+=items.length;
+    totalReleased+=items.filter(i=>itemStatus(i)!=='Pending').length;
+    totalBomQty+=bomTotal(items);
+    totalRelQty+=items.reduce((s,i)=>s+itemRelQty(i.id),0);
+    items.forEach(i=>{
+      if(i.need_by){
+        const nd=new Date(i.need_by); nd.setHours(0,0,0,0);
+        if(nd<today && !['Delivered','Installed'].includes(itemStatus(i)))
+          allOverdue.push({job,item:i,nd});
+      }
+      if(itemRelQty(i.id)>i.totalQty) allOver.push({job,item:i});
+    });
+  });
+  const overallPct=totalBomQty>0?Math.round(totalRelQty/totalBomQty*100):0;
+
+  // Stats strip
+  const statsHtml=`
+    <div class="home-stat-strip">
+      <div class="home-stat"><div class="home-stat-label">Jobs</div><div class="home-stat-value">${jobs.length}</div></div>
+      <div class="home-stat"><div class="home-stat-label">Overall released</div><div class="home-stat-value">${overallPct}%</div><div class="home-stat-sub">${totalRelQty.toLocaleString()} of ${totalBomQty.toLocaleString()} units</div></div>
+      <div class="home-stat"><div class="home-stat-label">Items started</div><div class="home-stat-value">${totalReleased}<span style="font-size:16px;color:var(--text3)"> / ${totalItems}</span></div></div>
+      <div class="home-stat"><div class="home-stat-label">Overdue items</div><div class="home-stat-value" style="${allOverdue.length?'color:#dc2626':''}"">${allOverdue.length}</div>${allOverdue.length?'<div class="home-stat-sub" style="color:#dc2626">Need attention</div>':''}</div>
+    </div>`;
+
+  // Alert rows (collapsed to top 5 each)
+  let alertsHtml='';
+  if(allOverdue.length){
+    const preview=allOverdue.slice(0,3).map(({job,item})=>`${item.item_name} (${job.name})`).join(', ');
+    const more=allOverdue.length>3?` +${allOverdue.length-3} more`:'';
+    alertsHtml+=`<div class="home-alert overdue" onclick="openOverview()">
+      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span><strong>${allOverdue.length} overdue item${allOverdue.length!==1?'s':''}</strong> — ${preview}${more}</span>
+    </div>`;
+  }
+  if(allOver.length){
+    const preview=allOver.slice(0,3).map(({job,item})=>`${item.item_name} (${job.name})`).join(', ');
+    const more=allOver.length>3?` +${allOver.length-3} more`:'';
+    alertsHtml+=`<div class="home-alert warn" onclick="openOverview()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span><strong>${allOver.length} over-released item${allOver.length!==1?'s':''}</strong> — ${preview}${more}</span>
+    </div>`;
+  }
+
+  // Job cards
+  const cardsHtml=jobs.map(job=>{
+    const items=(jobItems[job.id]||[]).filter(isReleasable);
+    const bq=bomTotal(items);
+    const rq=items.reduce((s,i)=>s+itemRelQty(i.id),0);
+    const pct=bq>0?Math.round(rq/bq*100):0;
+    const relCount=items.filter(i=>itemStatus(i)!=='Pending').length;
+    const overdue=items.filter(i=>{
+      if(!i.need_by)return false;
+      const nd=new Date(i.need_by); nd.setHours(0,0,0,0);
+      return nd<today && !['Delivered','Installed'].includes(itemStatus(i));
+    }).length;
+    const over=items.filter(i=>itemRelQty(i.id)>i.totalQty).length;
+    const dot=job.customer?`<span style="width:9px;height:9px;border-radius:50%;background:${customerColor(job.customer)};display:inline-block;flex-shrink:0"></span>`:'';
+    const badges=[];
+    if(overdue) badges.push(`<span class="hjc-badge overdue">⚠ ${overdue} overdue</span>`);
+    if(over) badges.push(`<span class="hjc-badge warn">↑ ${over} over</span>`);
+    if(pct===100&&items.length) badges.push(`<span class="hjc-badge done">✓ Complete</span>`);
+    return `<div class="home-job-card" onclick="selectJobFromHome('${esc(job.id)}')">
+      <div class="hjc-top">
+        <div><div class="hjc-name">${esc(job.name)}</div>${job.customer?`<div class="hjc-cust">${dot}<span>${esc(job.customer)}</span></div>`:''}</div>
+        <div class="hjc-pct">${pct}%</div>
+      </div>
+      <div class="hjc-bar"><div class="hjc-bar-fill" style="width:${pct}%"></div></div>
+      <div class="hjc-sub">${relCount} of ${items.length} items started · ${rq.toLocaleString()} units released</div>
+      ${badges.length?`<div class="hjc-badges">${badges.join('')}</div>`:''}
+    </div>`;
+  }).join('');
+
+  const canCreate=can('createJob');
+  el.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;gap:12px">
+      <div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:-.02em">Dashboard</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:2px">All jobs at a glance</div>
+      </div>
+      ${canCreate?`<button class="btn btn-blue" onclick="openNewJobModal()">+ New job</button>`:''}
+    </div>
+    ${statsHtml}
+    ${alertsHtml?`<div class="home-alerts">${alertsHtml}</div>`:''}
+    <div class="section-title" style="margin-bottom:.9rem">Jobs (${jobs.length})</div>
+    ${jobs.length?`<div class="home-jobs-grid">${cardsHtml}</div>`:`<div style="font-size:13px;color:var(--text3)">No jobs yet. Create one to get started.</div>`}
+  `;
+}
+
+async function selectJobFromHome(jobId){
+  await selectJob(jobId);
+  showTab('dashboard');
+}
+
 // ─── Customer portal link ─────────────────────────────────────────────────────
 function copyPortalLink(jobId){
   // Use a stable token derived from the job id so it's reproducible across sessions
@@ -1731,9 +1866,20 @@ function decodePortalToken(token){
 function showTab(t){
   document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
   document.getElementById('tab-'+t).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',(t==='dashboard'&&i===0)||(t==='detail'&&i===1)||(t==='log'&&i===2)));
+  // nav buttons: 0=Home, 1=Job(dashboard), 2=All items, 3=Release log
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',(t==='dashboard'&&i===1)||(t==='detail'&&i===2)||(t==='log'&&i===3)));
   if(t==='detail')renderDetail();
   if(t==='log')renderLog();
+}
+function goHome(){
+  currentJobId=null; releases=[];
+  document.getElementById('no-job-state').style.display='flex';
+  document.getElementById('job-tabs').style.display='none';
+  document.getElementById('main-nav').style.display='none';
+  setJobHeader(null);
+  renderHomeDashboard();
+  // deactivate all nav buttons
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
 }
 
 // ─── Dashboard ───────────────────────────────────────────────────────────────
@@ -3210,6 +3356,7 @@ async function confirmDeleteJob(jobId){
       document.getElementById('main-nav').style.display='none';
       document.getElementById('header-job-name').textContent='Select a job';
       document.getElementById('header-customer').textContent='';
+      renderHomeDashboard();
       document.getElementById('export-btn').disabled=true;
       document.getElementById('export-pdf-btn').disabled=true;
     }
