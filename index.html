@@ -933,6 +933,10 @@ th,.sec-label,.preview-table th{color:var(--blue)!important;font-weight:800;text
 .ch-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .ch-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:.8rem 1.1rem;border-bottom:1px solid var(--border);color:var(--text)}
 .ch-row:last-child{border-bottom:none}
+.ch-attn{display:flex;align-items:center;border-bottom:1px solid var(--border)}
+.ch-attn:last-child{border-bottom:none}
+.ch-attn .ch-row{border-bottom:none;flex:1;min-width:0}
+.ch-note{height:28px;font-size:12px;margin-right:1rem;flex-shrink:0}
 .ch-row:hover{background:var(--surface2)}
 .ch-row-t{min-width:0}
 .ch-row-t b{display:block;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
@@ -1823,6 +1827,27 @@ function closeOverview(e){
 // Home page, shared by staff and customers: banner, what needs attention, job
 // cards, then requests and the latest releases.
 let _homeHtml='';
+// Late / over-released items for a job, as [item, value] pairs. A PM can mark them noted;
+// the note stores the value at that moment, so the alert comes back if it changes.
+function jobAlerts(job,includeNoted){
+  const today=localISODate(), noted=(job&&job.noted_alerts)||{}, st=jobStats(job.id);
+  const rels=allReleaseRows.filter(r=>r.job_id===job.id);
+  const late=st.overdue.map(it=>[it,rels.filter(r=>r.item_id===it && r.need_by && r.need_by<today && !['Delivered','Installed'].includes(r.status)).map(r=>r.need_by).sort()[0]]).filter(x=>x[1]);
+  const over=st.over.map(it=>[it,rels.filter(r=>r.item_id===it).reduce((n,r)=>n+(parseInt(r.qty)||0),0)]);
+  const keep=k=>([it,v])=>includeNoted || noted[k+'|'+it]!==v;
+  return {late:late.filter(keep('late')),over:over.filter(keep('over'))};
+}
+async function noteAlerts(jobId,kind){
+  const job=jobs.find(j=>j.id===jobId); if(!job||!can('createJob')) return;
+  const a=jobAlerts(job,true), noted={...(job.noted_alerts||{})};
+  (a[kind]||[]).forEach(([it,v])=>{ noted[kind+'|'+it]=v; });
+  try{
+    await sbPatch('jobs',jobId,{noted_alerts:noted});
+    job.noted_alerts=noted; renderHomeDashboard(); toast('✓ Marked resolved');
+  }catch(e){
+    alert(String(e).includes('noted_alerts')?'One-time setup needed: run security/stage8-noted-alerts.sql in the Supabase SQL editor, then try again.':'Could not save: '+e);
+  }
+}
 const relWhen=r=>String(r.release_date||r.created_at||'');
 function renderHomeDashboard(){
   const el=document.getElementById('home-dash'); if(!el || !currentUser) return;
@@ -1858,13 +1883,13 @@ function renderHomeDashboard(){
       ${cust && _reqAvail && st.count && st.pct<100?`<button class="btn ch-req" onclick="requestFromHome('${jsAttr(job.id)}')">+ Request a release</button>`:''}
     </article>`).join('');
 
-  // Staff only: late and over-released items, one line each
-  const today=localISODate(), DONE=['Delivered','Installed'], attn=[];
-  if(!cust) list.forEach(({job,st})=>{
-    const late=allReleaseRows.filter(r=>r.job_id===job.id && r.need_by && r.need_by<today && !DONE.includes(r.status) && st.overdue.includes(r.item_id));
-    const items=[...new Set(late.map(r=>r.item_id))];
-    if(items.length) attn.push(row(toJob(job.id),items.length===1?esc(items[0]):`${items.length} items past their need-by date`,`${esc(job.name)} · needed by ${fmtShortDate(late.map(r=>r.need_by).sort()[0])}`,'<span class="rq-pill rq-declined">Overdue</span>'));
-    if(st.over.length) attn.push(row(toJob(job.id),st.over.length===1?esc(st.over[0]):`${st.over.length} items released past the order`,`${esc(job.name)} · more released than ordered`,'<span class="rq-pill rq-open">Over</span>'));
+  // Staff only: late and over-released items, one line each (minus ones a PM marked as noted)
+  const DONE=['Delivered','Installed'], attn=[];
+  if(!cust) list.forEach(({job})=>{
+    const a=jobAlerts(job), id=jsAttr(job.id);
+    const wrap=(r,kind)=>can('createJob')?`<div class="ch-attn">${r}<button class="btn ch-note" title="Hide from the home page until something changes" onclick="noteAlerts('${id}','${kind}')">✓ Mark resolved</button></div>`:r;
+    if(a.late.length) attn.push(wrap(row(toJob(job.id),a.late.length===1?esc(a.late[0][0]):`${a.late.length} items past their need-by date`,`${esc(job.name)} · needed by ${fmtShortDate(a.late.map(x=>x[1]).sort()[0])}`,'<span class="rq-pill rq-declined">Overdue</span>'),'late'));
+    if(a.over.length) attn.push(wrap(row(toJob(job.id),a.over.length===1?esc(a.over[0][0]):`${a.over.length} items released past the order`,`${esc(job.name)} · more released than ordered`,'<span class="rq-pill rq-open">Over</span>'),'over'));
   });
 
   // releases logged together (same job, name, day and status) show as one line
