@@ -1843,7 +1843,7 @@ async function noteAlerts(jobId,kind){
   (a[kind]||[]).forEach(([it,v])=>{ noted[kind+'|'+it]=v; });
   try{
     await sbPatch('jobs',jobId,{noted_alerts:noted});
-    job.noted_alerts=noted; renderHomeDashboard(); toast('✓ Marked as noted');
+    job.noted_alerts=noted; renderHomeDashboard(); toast('✓ Marked resolved');
   }catch(e){
     alert(String(e).includes('noted_alerts')?'One-time setup needed: run security/stage8-noted-alerts.sql in the Supabase SQL editor, then try again.':'Could not save: '+e);
   }
@@ -1887,7 +1887,7 @@ function renderHomeDashboard(){
   const DONE=['Delivered','Installed'], attn=[];
   if(!cust) list.forEach(({job})=>{
     const a=jobAlerts(job), id=jsAttr(job.id);
-    const wrap=(r,kind)=>can('createJob')?`<div class="ch-attn">${r}<button class="btn ch-note" title="Hide this from the home page until it changes" onclick="noteAlerts('${id}','${kind}')">✓ Noted</button></div>`:r;
+    const wrap=(r,kind)=>can('createJob')?`<div class="ch-attn">${r}<button class="btn ch-note" title="Hide from the home page until something changes" onclick="noteAlerts('${id}','${kind}')">✓ Mark resolved</button></div>`:r;
     if(a.late.length) attn.push(wrap(row(toJob(job.id),a.late.length===1?esc(a.late[0][0]):`${a.late.length} items past their need-by date`,`${esc(job.name)} · needed by ${fmtShortDate(a.late.map(x=>x[1]).sort()[0])}`,'<span class="rq-pill rq-declined">Overdue</span>'),'late'));
     if(a.over.length) attn.push(wrap(row(toJob(job.id),a.over.length===1?esc(a.over[0][0]):`${a.over.length} items released past the order`,`${esc(job.name)} · more released than ordered`,'<span class="rq-pill rq-open">Over</span>'),'over'));
   });
